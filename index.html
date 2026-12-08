@@ -94,7 +94,9 @@ body.playing .ui{opacity:1}
 <!-- bottom-left: active bento buddy (one-button skill) -->
 <style>
 #pack{left:16px;bottom:14px;padding:8px 10px 10px;width:300px}
-#pack h3{margin:0 0 6px;font:400 15px 'Mochiy Pop One',sans-serif}
+#pack h3{margin:0 0 6px;font:400 15px 'Mochiy Pop One',sans-serif;display:flex;align-items:center;gap:8px}
+#pack .cmbw{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 11px Fredoka;color:#c0507a}
+#combo{display:flex;gap:3px}#combo i{width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:#e8d8b8}#combo i.on{background:var(--pink)}#combo i:last-child.on{background:var(--amber)}
 #slots.active{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border:2.5px solid var(--ink);border-radius:12px;background:#fff8ea;padding:6px 8px;overflow:hidden;transition:transform .15s}
 #slots .ico{width:58px;height:58px;display:grid;place-items:center}
 #slots .info{display:grid;line-height:1.15}#slots .info b{font-size:16px}
@@ -124,7 +126,7 @@ body.playing .ui{opacity:1}
 .ftxt.immune{font-size:13px;color:#b8b0d0;-webkit-text-stroke:3px #1a1028}
 #cine.flashonly{opacity:1}#cine.flashonly .bar,#cine.flashonly #cineFade,#cine.flashonly #btnSkip{display:none}
 </style>
-<div id="pack" class="ui panel"><h3>Active Buddy</h3><div id="slots"></div></div>
+<div id="pack" class="ui panel"><h3>Active Buddy <span class="cmbw"><span id="moveName"></span><span id="combo"><i></i><i></i><i></i><i></i><i></i></span></span></h3><div id="slots"></div></div>
 
 <!-- bottom-right: combo + controls -->
 <style>
@@ -136,14 +138,7 @@ body.playing .ui{opacity:1}
 #moveName{font-style:normal;color:#c0507a;font-size:11.5px;white-space:nowrap}
 #ctrl kbd{font-size:11px;padding:0 4px;border-bottom-width:3px}
 </style>
-<div id="ctrl" class="ui panel">
-  <div class="cmb">Combo <div id="combo"><i></i><i></i><i></i><i></i><i></i></div><em id="moveName"></em></div>
-  <div data-gt="{attack} ×5 combo · {parry} parry"></div>
-  <div data-gt="{dash} dodge → {attack} dash strike"></div>
-  <div data-gt="{jump} → {attack} twirl → {attack} dive"></div>
-  <div data-gt="{ability} buddy skill · {pick} quick pick"></div>
-  <div data-gt="{interact} light lanterns · {move} move · {pause} menu"></div>
-</div>
+<!-- controls legend lives in the pause menu (Controls) -->
 
 <!-- prompts, banners, creature bar, backpack view -->
 <style>
@@ -206,7 +201,8 @@ kbd{vertical-align:1px}
 .bubble{position:fixed;left:0;top:0;z-index:12;pointer-events:none;max-width:min(380px,70vw);padding:10px 16px 11px;background:#fff;border:3.5px solid var(--ink);border-radius:20px;font:600 18px/1.3 Fredoka,sans-serif;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .15s;margin-top:-18px}
 .bubble.on{opacity:1}
 .bubble .bcont{display:none;pointer-events:auto;margin:8px 0 0 auto;font-size:13px;padding:4px 12px;min-height:34px}
-.bubble.done .bcont{display:block}
+.bubble.waitable.done .bcont{display:block}
+.bubble:not(.waitable){transition:opacity .5s}
 .bubble .txt{display:block}
 .bubble::after{content:'';position:absolute;left:50%;bottom:-17px;margin-left:-12px;border:12px solid transparent;border-top:16px solid var(--ink);border-bottom:0}
 .bubble::before{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top:12px solid #fff;border-bottom:0;z-index:1}
@@ -249,6 +245,7 @@ body.playing #tips{opacity:0}body.playing #tips.on{opacity:1;transform:translate
 <style>
 #csBars::before,#csBars::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .4s}
 body.cs #banner,body.cs #toast,body.cs #cue,body.cs #prompt,body.invmode #banner,body.invmode #toast,body.invmode #tips{opacity:0!important}
+body.stealcam #stats,body.stealcam #pack,body.stealcam #ctrl,body.stealcam #mapWrap,body.stealcam #objective,body.stealcam #fps{opacity:0!important}
 #csBars::before{top:0}#csBars::after{bottom:0}
 #csBars.on::before,#csBars.on::after{height:8vh}
 #buddyCard{position:fixed;right:max(4vw,16px);top:50%;transform:translate(30px,-50%) scale(.9);width:min(330px,86vw);padding:16px 18px 14px;z-index:12;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.3,1.5,.5,1);text-align:center}
@@ -332,7 +329,7 @@ button.go{background:linear-gradient(#ff9ab8,#ff6a9a);color:#fff;-webkit-text-st
 #loading{background:var(--night);color:#ffe9c8;z-index:20}
 #loading p{font:400 20px 'Mochiy Pop One'}
 .help{columns:2;column-gap:22px;text-align:left;font-size:13px;line-height:1.9;margin-top:10px}
-@media (max-width:900px){#ctrl{display:none}#objective{min-width:0;max-width:52vw;top:110px}#map{width:130px;height:130px}.slot{width:58px;height:84px}.slot .sk{display:none}.slot .ico canvas{width:44px;height:44px}}
+@media (max-width:900px){#objective{min-width:0;max-width:52vw;top:110px}#map{width:130px;height:130px}.slot{width:58px;height:84px}.slot .sk{display:none}.slot .ico canvas{width:44px;height:44px}}
 </style>
 <div id="title" class="screen">
   <div class="wrap">
@@ -343,12 +340,16 @@ button.go{background:linear-gradient(#ff9ab8,#ff6a9a);color:#fff;-webkit-text-st
 </div>
 <div id="pause" class="screen"><div class="card panel">
   <div class="ptitle">Paused</div>
-  <div class="help">
-    <div data-gt="{move} move"></div><div data-gt="{jump} jump"></div><div data-gt="{dash} dodge (i-frames)"></div><div data-gt="{attack} 5-hit combo"></div>
-    <div data-gt="{parry} parry, hold to guard"></div><div data-gt="parry then {attack} counter"></div><div data-gt="{dash} then {attack} dash strike"></div><div data-gt="{jump}+{attack} twirl, {attack} dive"></div>
-    <div data-gt="{interact} wake / hold: lantern"></div><div data-gt="{ability} active buddy skill"></div><div data-gt="{pick} quick pick (slow-mo)"></div><div data-gt="{camera} camera · {zoom} zoom"></div><div data-gt="{map} map · {pack} backpack"></div>
+  <div id="ctrlPanel" class="help" hidden>
+    <div data-gt="{move} move"></div><div data-gt="{camera} turn camera · {zoom} zoom"></div>
+    <div data-gt="{jump} jump · again: double jump"></div><div data-gt="{dash} dodge (i-frames)"></div>
+    <div data-gt="{attack} 5-hit combo"></div><div data-gt="{parry} parry · hold to guard"></div>
+    <div data-gt="parry then {attack} counter"></div><div data-gt="{dash} then {attack} dash strike"></div>
+    <div data-gt="{jump} + {attack} air twirl"></div><div data-gt="twirl + {attack} dive slam"></div>
+    <div data-gt="{interact} wake / hold: lantern"></div><div data-gt="{ability} active buddy skill"></div>
+    <div data-gt="{pick} quick pick (slow-mo)"></div><div data-gt="{map} map · {pause} menu"></div>
   </div>
-  <div class="btns"><button class="go" id="btnResume">Resume</button><button id="btnMute">Sound: on</button><button id="btnQuality">Quality: high</button><button id="btnRestart">New forest</button></div>
+  <div class="btns"><button class="go" id="btnResume">Resume</button><button id="btnControls">Controls</button><button id="btnMute">Sound: on</button><button id="btnQuality">Quality: high</button><button id="btnRestart">New forest</button></div>
 </div></div>
 <div id="end" class="screen"><div class="card panel">
   <div id="endTitle">…</div><p id="endSub"></p><div id="endIcons"></div><div id="endStats"></div>
@@ -2011,7 +2012,10 @@ window.B = window.B || {};
         } else if (I.mouse.rp) { this.state = 'parry'; this.st = 0; B.audio.play('swish'); }
         else if (dashKey && this.dashCharges > 0) this.dodge(moving ? mv : this.forward());
       } else if (s === 'twirl' && this.clickBuf && this.st > 0.12 && !this.airDive) { this.clickBuf = 0; this.beginSpecial(G, 'dive'); }
-      if (jumpKey && this.onGround && (this.state === 'move' || this.state === 'guard')) { this.vy = 10; this.onGround = false; this.sq.v += 7; this.airTwirl = this.airDive = false; B.audio.play('jump'); this.state = 'move'; }
+      if (jumpKey && this.onGround && (this.state === 'move' || this.state === 'guard')) { this.vy = 10; this.onGround = false; this.sq.v += 7; this.airTwirl = this.airDive = false; this.dj = false; B.audio.play('jump'); this.state = 'move'; }
+      else if (jumpKey && !this.onGround && !this.dj && (this.state === 'move' || this.state === 'twirl')) { // double jump: a little front flip with a puff of air
+        this.dj = true; this.vy = 9.5; this.state = 'move'; this.flipT = 0.42; this.sq.v += 6; this.airTwirl = false; B.audio.play('jump');
+        B.fx.ring(V.copy(this.pos), 0xffffff, 1.8, 0.3, 0.3); B.fx.smoke(V.copy(this.pos).setY(this.pos.y + 0.2), 6, 0xe8e0f0, 0.6, 0.8, 0.4); }
       s = this.state;
       if (s === 'move' || s === 'guard' || s === 'parry' || s === 'relight' || s === 'twirl' || s === 'land' || (s === 'attack')) {
         if (s === 'attack') this.vel.multiplyScalar(Math.exp(-9 * dt));
@@ -2027,7 +2031,7 @@ window.B = window.B || {};
       this.vy -= (this.state === 'twirl' ? 10 : 28) * dt; this.pos.y += this.vy * dt;
       if (this.pos.y <= gy) {
         if (!this.onGround && this.vy < -4) { this.sq.v -= Math.min(10, -this.vy * 0.8); B.fx.smoke(V.copy(this.pos).setY(gy + 0.1), 6, 0x8a7a64, 0.5, 0.8, 0.35); B.audio.play('land'); }
-        this.pos.y = gy; this.vy = 0;
+        this.pos.y = gy; this.vy = 0; this.dj = false;
         if (!this.onGround && this.state === 'dive') { this.state = 'land'; this.st = 0; this.atk = ATK.dive; G.playerStrike(ATK.dive, this); this.strikeFx(ATK.dive); }
         if (!this.onGround && this.state === 'twirl') this.state = 'move';
         this.onGround = true;
@@ -2035,7 +2039,7 @@ window.B = window.B || {};
       this.animate(dt, G, moving);
     }
     chainNext() { return (this.chain + 1) % CHAIN.length; }
-    dodge(dir) { this.dashCharges--; this.startDash(dir, 20, 0.2); this.sq.v += 2; this.state = 'dash'; }
+    dodge(dir) { this.dashCharges--; this.startDash(dir, 30, 0.26); this.sq.v += 2; this.state = 'dash'; }
     beginAttack(G, idx) {
       this.chain = idx; const A = (this.atk = ATK[CHAIN[idx]]);
       this.state = 'attack'; this.st = 0; this.hitDone = false; this.landed = false; this.clickBuf = 0;
@@ -2118,7 +2122,9 @@ window.B = window.B || {};
       else if (s === 'dead') { pose(R, 0, 0, 1.4, 6); pose(L, 0, 0, -1.4, 6); }
       else if (!this.onGround) { pose(R, -0.4, 0, 1.0); pose(L, -0.4, 0, -1.0); }
       else { pose(R, swing * 0.8 - 0.25, 0, 0.2); pose(L, -swing * 0.8 - 0.25, 0, -0.2); }
-      rig.rotation.x = B.damp(rig.rotation.x, lean + this.tilt + pitchAdd + (this.onGround ? 0 : -this.vy * 0.012), 18, dt);
+      this.pitchX = B.damp(this.pitchX || 0, lean + this.tilt + pitchAdd + (this.onGround ? 0 : -this.vy * 0.012), 18, dt);
+      if (this.flipT > 0) this.flipT = Math.max(0, this.flipT - dt);
+      rig.rotation.x = this.pitchX + (this.flipT > 0 ? B.smooth(1 - this.flipT / 0.42) * Math.PI * 2 : 0);
       this.arms.forEach((a) => (a.tip.material.opacity = tipA * 0.9));
       this.feet.forEach((f, i) => { const ph = Math.sin(this.phase + i * Math.PI); f.position.z = 0.12 + ph * 0.18 * Math.min(1, sp / 5); f.position.y = 0.07 + Math.max(0, ph) * 0.08; });
       // head, ears, eyes, tail
@@ -2355,7 +2361,7 @@ window.B = window.B || {};
           let best = null, bd = -1; for (let k = 0; k < 8; k++) { const a = Math.random() * 6.28, r = 4 + Math.random() * (R - 2); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, dd = Math.hypot(x - P.pos.x, z - P.pos.z); if (dd > bd) { bd = dd; best = [x, z]; } }
           this.flee.set(best[0], 0, best[1]); this.fleeT = 1.6 + Math.random();
         }
-        move.set(this.flee.x - this.pos.x, 0, this.flee.z - this.pos.z).normalize(); this.thiefSpd = 7.0 * slow; this.faceTo(this.flee, dt, 10);
+        move.set(this.flee.x - this.pos.x, 0, this.flee.z - this.pos.z).normalize(); this.thiefSpd = (G.stealCam && G.stealCam.th === this ? 10 : 7.0) * slow; this.faceTo(this.flee, dt, 18);
         if (Math.random() < dt * 8) B.fx.mote(V.copy(this.pos).setY(this.pos.y + 1.6), 0xffe070, 0.25, 1, 0.5);
       }
     }
@@ -2584,7 +2590,7 @@ window.B = window.B || {};
       [...aw.querySelectorAll('.mini i')].forEach((el, i) => { const r = G.roster[i]; el.classList.toggle('cool', !!r && r.cd > 0); });
       // combo pips
       const ci = (p.state === 'attack' && p.atk === B.ATK[B.CHAIN[p.chain]]) || p.comboWin > 0 ? p.chain : -1; [...e.combo.children].forEach((c, i) => c.classList.toggle('on', i <= ci));
-      e.moveName.textContent = (p.state === 'attack' || p.state === 'twirl' || p.state === 'dashAtk' || p.state === 'dive' || p.state === 'land') && p.atk ? p.atk.name : '';
+      if (e.moveName) e.moveName.textContent = (p.state === 'attack' || p.state === 'twirl' || p.state === 'dashAtk' || p.state === 'dive' || p.state === 'land') && p.atk ? p.atk.name : '';
       if (G.hc >= 2) { e.hits.classList.add('on'); e.hitsN.textContent = G.hc; e.hitsBar.style.width = (G.hcT / 2.6) * 100 + '%'; e.hits.classList.toggle('hot', G.hc >= 10); } else e.hits.classList.remove('on');
       // objective
       const D = G.defense;
@@ -2984,7 +2990,7 @@ window.B = window.B || {};
   }
   function newRun(seed, opts = {}) {
     clearRun();
-    G.seed = seed; G.world = new B.World(scene, seed, opts); G.debugArena = null; G.mods = baseMods(); G.roster = []; G.hand = []; G.active = 0; G.ts = 1; G.metFirst = false; G.immHints = 0; G.embers.forEach((e) => scene.remove(e.spr)); G.embers = []; G.zones = []; G.rageT = 0; G.umami = 1; G.kills = 0; G.time = 0; G.runTime = 0; G.flash = 0; G.hurtFlash = 0; G.spins = null; G.wasabi = null; G.hc = 0; G.hcT = 0; G.token = null; G.tokenCD = 0; G.counterT = 0;
+    G.seed = seed; G.world = new B.World(scene, seed, opts); G.debugArena = null; G.mods = baseMods(); G.roster = []; G.hand = []; G.active = 0; G.ts = 1; G.metFirst = false; G.immHints = 0; G.embers.forEach((e) => scene.remove(e.spr)); G.embers = []; G.zones = []; G.rageT = 0; G.umami = 1; G.kills = 0; G.time = 0; G.runTime = 0; G.flash = 0; G.hurtFlash = 0; G.spins = null; G.wasabi = null; G.hc = 0; G.hcT = 0; G.stealCam = null; G.token = null; G.tokenCD = 0; G.counterT = 0;
     G.player = new B.Squish(scene); { const S = G.world.spawn, d = G.world.spawnDir; G.player.pos.set(S.x, G.world.heightAt(S.x, S.z), S.z); G.player.yaw = Math.atan2(d.x, d.z); }
     const r = B.rng(seed * 13 + 1), defs = B.rollBuddies(r, G.world.landmarks.length);
     G.world.landmarks.forEach((L, i) => {
@@ -3236,6 +3242,9 @@ window.B = window.B || {};
   }
 
   // ---------- bento buddy rescue cutscene ----------
+  const GREET = ['Bento!! You came for me!', 'Is it over? Are the Shades gone?', 'Wheee! Do that squish again!', 'I knew someone would come!', 'Eep! Oh — it’s you, Bento!', 'Phew… it was so dark out here.', 'My hero has chopsticks!', 'You smell like rice and courage!', 'Hehe, that tickles!', 'Did you see me hold on? I was SO brave!'];
+  const THANK = ['Thank you, Bento! I’ll fight by your side!', 'Thanks! Let me ride in your box — my power is yours!', 'Thank you so much! Let’s go save the others!', 'I owe you one! Count me in!', 'Thank you! The Shade King won’t know what hit him!', 'Arigatō, Bento! Let’s roll!', 'Thanks for saving me! I’m ready to help!', 'You’re the best! Where to next?'];
+  const pickLine = (arr) => arr[Math.floor(Math.random() * arr.length)];
   function startRecruitCS(c) {
     const p = G.player; p.state = 'move'; p.vel.set(0, 0, 0); p.vy = 0; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); p.onGround = true; p.iframes = 0; p.shield = 0;
     { const L = c.lm, dx = p.pos.x - L.x, dz = p.pos.z - L.z; if (Math.hypot(dx, dz) < 4.5) { const d = Math.hypot(dx, dz) || 1; p.pos.x = L.x + dx / d * 4.5; p.pos.z = L.z + dz / d * 4.5; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); } p.yaw = Math.atan2(p.pos.x - L.x, p.pos.z - L.z); }
@@ -3267,7 +3276,7 @@ window.B = window.B || {};
     $('csBars').classList.remove('on'); setState('playing'); G.cam.yaw = p.yaw + Math.PI;
   }
   function updateCS(dt) {
-    const S = G.cs, p = G.player, c = S.c, t = (S.t += dt), I = B.input, f = S.f;
+    const S = G.cs, p = G.player, c = S.c, I = B.input, f = S.f; if (!(G.sayB.waiting && (S.phase === 'squish' || S.phase === 'present'))) S.t += dt; const t = S.t;
     const hands = p.pos.clone().addScaledVector(f, 0.72); hands.y += 0.62;
     const up = p.pos.clone().addScaledVector(f, 1.05); up.y += 1.72;
     let arms = 'hold', eyes = null;
@@ -3276,6 +3285,7 @@ window.B = window.B || {};
       c.g.position.lerpVectors(S.from, hands, e); c.g.position.y += Math.sin(k * Math.PI) * 3; c.g.scale.setScalar(1 - 0.48 * e); c.g.rotation.y = S.yaw0 + (1 - e) * 8;
       arms = k > 0.55 ? 'hold' : 'reach'; if (k >= 1) { S.phase = 'squish'; S.t = 0; p.sq.v -= 4; B.audio.play('land'); }
     } else if (S.phase === 'squish') {
+      if (!S.greeted) { S.greeted = true; G.sayB.say(pickLine(GREET), 1.5, '', c.def.name, true); }
       c.g.position.copy(hands); c.g.rotation.y = S.yaw0 + Math.sin(t * 3) * 0.15;
       for (const at of [0.35, 1.0]) if (t >= at && !S['s' + at]) {
         S['s' + at] = 1; c.m.body.scale.set(1.55, 0.5, 1.55); p.sq.v -= 5; B.audio.play('jump'); B.input.rumble(0.25, 0.4, 90);
@@ -3286,8 +3296,9 @@ window.B = window.B || {};
     } else if (S.phase === 'present') {
       const k = B.smooth(B.clamp(t / 0.5, 0, 1)); c.g.position.lerpVectors(hands, up, k); c.g.rotation.y = S.yaw0 + Math.sin(t * 2) * 0.2; arms = 'up';
       S.look.lerp(p.pos.clone().addScaledVector(f, 0.5).setY(p.pos.y + 1.45), 0.08); S.cam.lerp(p.pos.clone().addScaledVector(f, 3.1).add(new T.Vector3(f.z * 0.65, 1.35, -f.x * 0.65)), 0.05);
-      if (t > 0.55 && !S.card) { S.card = true; showBuddyCard(c.def); B.audio.play('recruit'); B.fx.burst(up, 0xffe080, 18, 3, 0.3, 0.7); }
-      if (S.card && t > 0.9 && (I.mouse.lp || I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.padHit(0) || I.padHit(2))) continueCS();
+      if (!S.thanked && t > 0.05) { S.thanked = true; G.sayB.say(pickLine(THANK), 0.6, '', c.def.name, true); }
+      if (t > 0.55 && !S.card && !G.sayB.on) { S.card = true; showBuddyCard(c.def); B.audio.play('recruit'); B.fx.burst(up, 0xffe080, 18, 3, 0.3, 0.7); }
+      if (S.card && t > 0.9 && !G.sayB.on && (I.mouse.lp || I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.padHit(0) || I.padHit(2))) continueCS();
     } else if (S.phase === 'explain') {
       c.g.position.lerp(up, 0.2); c.g.rotation.y = S.yaw0 + Math.sin(t * 2) * 0.2; arms = 'up';
       const pk = B.input.mode === 'pad' ? 'the right stick (click)' : 'Tab', ab = B.input.mode === 'pad' ? 'LB' : 'F';
@@ -3319,6 +3330,7 @@ window.B = window.B || {};
       arms = t < 0.3 ? 'throw' : 'idle';
       if (t > 2.3) return endCS();
     }
+    if (G.sayB.on && (S.phase === 'squish' || S.phase === 'present')) G.sayB.update(dt, c.g.position.clone().setY(c.g.position.y + 0.8), camera, G.W, G.H);
     // springy buddy body
     const bs = c.m.body.scale; bs.x = B.damp(bs.x, 1, 9, dt); bs.z = bs.x; bs.y = B.damp(bs.y, 1, 9, dt);
     if (S.phase !== 'toss' || !S.landed) c.m.eyes.forEach((e) => (e.scale.y = S.phase === 'squish' ? 0.2 : 1));
@@ -3346,6 +3358,8 @@ window.B = window.B || {};
     const sl = p.slots[idx]; if (sl) sl.g.visible = false;
     const g = new T.Group(); g.position.set(0, 1.05, -0.5); g.scale.setScalar(0.42); g.rotation.y = Math.PI; th.body.add(g); r.def.build(g); B.warm(g, 0.35); th.lootG = g;
     th.lootGlow = B.glow(0xffd040, 2.4, 0.8); th.lootGlow.position.set(0, 1.4, -0.5); th.body.add(th.lootGlow);
+    if (sl) { const from = sl.g.getWorldPosition(new T.Vector3()); th.body.updateMatrixWorld(true); g.userData.home = g.position.clone(); g.position.copy(th.body.worldToLocal(from.clone())); }
+    G.stealCam = { t: 0, dur: 1.7, th, g, fromLocal: g.position.clone() }; G.inputOK = false; $('csBars').classList.add('on'); document.body.classList.add('stealcam'); th.fleeT = 0;
     recomputeMods(); hud.renderActive(G); B.audio.play('fail'); B.fx.burst(V.copy(p.pos).setY(p.pos.y + 1.4), 0xffd040, 18, 5, 0.3, 0.5); B.input.rumble(0.6, 0.6, 250); p.sq.v -= 6;
     hud.banner('A Thief stole ' + r.def.name + '!', 'Chase it down — hit it in the light to get your buddy back', 3, false);
   };
@@ -3508,6 +3522,7 @@ window.B = window.B || {};
   $('tipNext').onclick = () => B.tutorial.show(B.tutorial.i + 1);
   $('tipClose').onclick = () => B.tutorial.close();
   $('btnResume').onclick = () => setState('playing');
+  $('btnControls').onclick = () => { const c = $('ctrlPanel'); c.hidden = !c.hidden; $('btnControls').textContent = c.hidden ? 'Controls' : 'Hide controls'; B.applyGlyphs(); };
   $('btnRestart').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); startIntro(); });
   $('btnAgain').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); startIntro(); });
   $('btnSame').onclick = () => loading(() => { newRun(G.seed); beginForest(); });
@@ -3523,6 +3538,13 @@ window.B = window.B || {};
     if (G.state === 'title' || G.state === 'loading') {
       C.yaw += rdt * 0.05; const S = G.world.spawn, t = V.set(S.x, G.world.heightAt(S.x, S.z) + 1, S.z);
       camera.position.set(t.x + Math.sin(C.yaw) * 26, t.y + 13, t.z + Math.cos(C.yaw) * 26); camera.lookAt(t); C.pos.copy(camera.position); return;
+    }
+    if (G.stealCam && G.state === 'playing') {
+      const th = G.stealCam.th, mid = p.pos.clone().lerp(th.pos, 0.6), d = new T.Vector3(th.pos.x - p.pos.x, 0, th.pos.z - p.pos.z); if (d.lengthSq() < 0.01) d.set(0, 0, 1); d.normalize();
+      const side = new T.Vector3(-d.z, 0, d.x), want = mid.clone().addScaledVector(side, 3.6).addScaledVector(d, -0.8); want.y = mid.y + 2.0;
+      C.pos.lerp(want, 1 - Math.exp(-7 * rdt)); C.look.lerp(th.pos.clone().setY(th.pos.y + 1.1), 1 - Math.exp(-9 * rdt));
+      camera.position.copy(C.pos); camera.lookAt(C.look); B.cut.all.value = 1; B.cut.on.value = 1; B.cut.t.value.copy(C.look); B.cut.r.value = 2.8; B.cut.k.value = 0.9;
+      ndc.set(I.mouse.nx, I.mouse.ny); return;
     }
     if (G.state === 'pick') { C.zoom = 0; }
     if (G.inputOK) {
@@ -3602,6 +3624,7 @@ window.B = window.B || {};
     if (G.state === 'playing') {
       if (I.hit('Escape') || I.hit('KeyP')) setState('paused');
       if (I.hit('KeyM')) hud.setBigMap(!hud.big);
+      if (I.hit('KeyZ')) { let n = 0; G.shades.forEach((s) => { if (s.alive && s.spawnT <= 0 && s.pos.distanceTo(G.player.pos) < 30) { s.lightT = 1; s.die(G); n++; } }); if (n) B.fx.ring(G.player.pos, 0xffffff, 8, 0.4); } // debug: insta-kill (unlisted)
       if (I.hit('Tab') || I.padHit(11)) { G.cam.zoom = 0.02; openInventory(); }
       else if (G.cam.zoom < 0.06) openInventory();
       if (B.tutorial.on && B.tutorial.i >= 0 && I.hit('KeyN')) B.tutorial.show(B.tutorial.i + 1);
@@ -3610,7 +3633,10 @@ window.B = window.B || {};
     } else if (G.state === 'paused' && (I.hit('Escape') || I.hit('KeyP'))) setState('playing');
     else if (G.state === 'pick') inventoryInput(I);
 
-    G.ts = B.damp(G.ts, G.state === 'pick' ? 0.04 : 1, G.state === 'pick' ? 14 : 5, rdt); if (G.ts > 0.985) G.ts = 1;
+    if (G.stealCam) { const S = G.stealCam; S.t += rdt;
+      if (S.g && S.g.userData.home) { const k = B.smooth(Math.min(1, S.t / 0.6)); S.g.position.lerpVectors(S.fromLocal, S.g.userData.home, k); S.g.position.y += Math.sin(k * Math.PI) * 1.8; S.g.rotation.y = Math.PI + (1 - k) * 8; }
+      if (S.t >= S.dur || !S.th.alive) { G.stealCam = null; $('csBars').classList.remove('on'); document.body.classList.remove('stealcam'); if (G.state === 'playing') G.inputOK = true; } }
+    G.ts = B.damp(G.ts, G.state === 'pick' ? 0.04 : G.stealCam ? 0.15 : 1, G.state === 'pick' || G.stealCam ? 14 : 4, rdt); if (G.ts > 0.985) G.ts = 1;
     let dt = rdt * G.ts;
     if (B.fx.stop > 0) { B.fx.stop -= rdt; dt = dt * 0.03; }
     const active = G.state === 'playing' || G.state === 'pick' || G.state === 'over' || G.state === 'won';
