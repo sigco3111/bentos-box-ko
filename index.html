@@ -91,26 +91,39 @@ body.playing .ui{opacity:1}
 <div id="mapWrap" class="ui panel"><canvas id="map" width="200" height="200"></canvas><div class="hint" data-gt="{map} big map"></div></div>
 <div id="fps" class="ui"></div>
 
-<!-- bottom-left: bento backpack skills -->
+<!-- bottom-left: active bento buddy (one-button skill) -->
 <style>
-#pack{left:16px;bottom:14px;padding:8px 10px 10px}
+#pack{left:16px;bottom:14px;padding:8px 10px 10px;width:300px}
 #pack h3{margin:0 0 6px;font:400 15px 'Mochiy Pop One',sans-serif}
-#slots{display:flex;gap:7px}
-.slot{position:relative;width:78px;height:100px;border:2.5px solid var(--ink);border-radius:11px;background:#fff8ea;text-align:center;overflow:hidden;transition:transform .15s}
-.slot .key{position:absolute;left:4px;top:3px;font-size:12px;font-weight:700;background:var(--ink);color:#fff;border-radius:5px;padding:0 5px;z-index:2}
-.slot .ico{height:58px;display:grid;place-items:center}
-.slot .nm{font-size:12.5px;font-weight:700;line-height:1}
-.slot .sk{font-size:10px;color:#6a5048;line-height:1.1;margin-top:2px;padding:0 3px}
-.slot .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(30,20,40,.55)}
-.slot.locked{background:repeating-linear-gradient(45deg,#e8d8b8 0 8px,#efe2c6 8px 16px);opacity:.7}
-.slot.locked .ico::after{content:'?';font:400 26px 'Mochiy Pop One';color:#b8a080}
-.slot.ready{border-color:#d8901a;box-shadow:0 0 0 2px var(--amber),0 0 14px var(--amber)}
-.slot.poor .ico{filter:saturate(.4) brightness(.85)}
-.slot.fire{transform:translateY(-6px) scale(1.06)}
-.slot.fresh{animation:pop 1.6s}
-@keyframes pop{0%{transform:scale(.4)}20%{transform:scale(1.18)}35%{transform:scale(.96)}50%,100%{transform:scale(1)}}
+#slots.active{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border:2.5px solid var(--ink);border-radius:12px;background:#fff8ea;padding:6px 8px;overflow:hidden;transition:transform .15s}
+#slots .ico{width:58px;height:58px;display:grid;place-items:center}
+#slots .info{display:grid;line-height:1.15}#slots .info b{font-size:16px}
+#slots .skn{font-size:11.5px;color:#a0506a}
+#slots .key{z-index:2}
+#slots .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(30,20,40,.5);pointer-events:none}
+#slots .cdt{position:absolute;right:10px;bottom:30px;font:400 20px 'Mochiy Pop One';color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+#slots.ready{box-shadow:0 0 0 3px var(--amber),0 0 16px var(--amber)}
+#slots.poor .ico{filter:saturate(.4) brightness(.85)}
+#slots.fire{transform:scale(1.05)}
+#slots .mini{grid-column:1/4;display:flex;gap:4px;margin-top:2px}
+#slots .mini i{width:30px;height:30px;border:2px solid var(--ink);border-radius:7px;background:#efe2c6;display:grid;place-items:center;opacity:.75}
+#slots .mini i.on{opacity:1;outline:2.5px solid var(--pink);background:#fff}
+#slots .mini i.cool{filter:grayscale(.8) brightness(.8)}
+#slots .pickhint{grid-column:1/4;font-size:11px;color:#6a5048}
+#slots.locked .ico{background:repeating-linear-gradient(45deg,#e8d8b8 0 8px,#efe2c6 8px 16px);border-radius:10px}
+.rar{display:inline-block;font:700 10px/1.4 Fredoka,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#fff;padding:0 7px;border-radius:7px;border:2px solid var(--ink);width:max-content}
+.rar.r-common{background:#7a9a6a}.rar.r-rare{background:#3a86e0}.rar.r-epic{background:#a050e0}.rar.r-legendary{background:linear-gradient(90deg,#e0a018,#ffd860,#e0a018);color:var(--ink)}
+#slots.r-rare{border-color:#2a66c0}#slots.r-epic{border-color:#8030c0}#slots.r-legendary{border-color:#c08010;background:linear-gradient(#fffaf0,#fff0c8)}
+.mini i.r-common{border-color:#5a7a4a!important}.mini i.r-rare{border-color:#2a66c0!important}.mini i.r-epic{border-color:#8030c0!important}.mini i.r-legendary{border-color:#d09010!important}
+.bslot.r-rare{border-color:#2a66c0}.bslot.r-epic{border-color:#8030c0}.bslot.r-legendary{border-color:#d09010;background:#fff6dc}
+.bslot .act{font-style:normal;font:700 9px Fredoka;background:var(--pink);color:#fff;border-radius:5px;padding:0 4px;vertical-align:2px}
+#buddyCard.r-legendary{background:linear-gradient(#fffaf0,#ffefc0);box-shadow:0 0 0 4px #ffd860,0 4px 0 rgba(0,0,0,.45)}
+#buddyCard.r-epic{box-shadow:0 0 0 4px #c080ff,0 4px 0 rgba(0,0,0,.45)}#buddyCard.r-rare{box-shadow:0 0 0 4px #6ab0ff,0 4px 0 rgba(0,0,0,.45)}
+#inv .rar{display:block;margin:2px auto 0}
+.ftxt.immune{font-size:13px;color:#b8b0d0;-webkit-text-stroke:3px #1a1028}
+#cine.flashonly{opacity:1}#cine.flashonly .bar,#cine.flashonly #cineFade,#cine.flashonly #btnSkip{display:none}
 </style>
-<div id="pack" class="ui panel"><h3>Bento Backpack</h3><div id="slots"></div></div>
+<div id="pack" class="ui panel"><h3>Active Buddy</h3><div id="slots"></div></div>
 
 <!-- bottom-right: combo + controls -->
 <style>
@@ -127,8 +140,8 @@ body.playing .ui{opacity:1}
   <div data-gt="{attack} ×5 combo · {parry} parry"></div>
   <div data-gt="{dash} dodge → {attack} dash strike"></div>
   <div data-gt="{jump} → {attack} twirl → {attack} dive"></div>
-  <div data-gt="{interact} interact · {skills} skills"></div>
-  <div data-gt="{move} move · {camera} camera · {pause} menu"></div>
+  <div data-gt="{ability} buddy skill · {pick} quick pick"></div>
+  <div data-gt="{interact} light lanterns · {move} move · {pause} menu"></div>
 </div>
 
 <!-- prompts, banners, creature bar, backpack view -->
@@ -191,6 +204,9 @@ kbd{vertical-align:1px}
 .slot .key{background:none;padding:0}.slot .key kbd{font-size:11px;padding:0 5px}
 .bubble{position:fixed;left:0;top:0;z-index:12;pointer-events:none;max-width:min(380px,70vw);padding:10px 16px 11px;background:#fff;border:3.5px solid var(--ink);border-radius:20px;font:600 18px/1.3 Fredoka,sans-serif;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.35);opacity:0;transition:opacity .15s;margin-top:-18px}
 .bubble.on{opacity:1}
+.bubble .bcont{display:none;pointer-events:auto;margin:8px 0 0 auto;font-size:13px;padding:4px 12px;min-height:34px}
+.bubble.done .bcont{display:block}
+.bubble .txt{display:block}
 .bubble::after{content:'';position:absolute;left:50%;bottom:-17px;margin-left:-12px;border:12px solid transparent;border-top:16px solid var(--ink);border-bottom:0}
 .bubble::before{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top:12px solid #fff;border-bottom:0;z-index:1}
 .bubble .who{position:absolute;left:12px;top:-13px;background:var(--pink);color:#fff;font:700 12px Fredoka;padding:1px 9px;border-radius:8px;border:2.5px solid var(--ink)}
@@ -227,7 +243,7 @@ body.playing #tips{opacity:0}body.playing #tips.on{opacity:1;transform:translate
 <div id="tips" class="ui panel"><h4></h4><p></p><div class="row2"><div class="dots"></div><span class="nk"></span><button id="tipNext">Next ›</button><button id="tipClose">Close</button></div></div>
 <div id="speed"></div>
 <div id="cine"><div id="cineFlash"></div><div class="bar t"></div><div class="bar b"></div><div id="cineFade"></div><button id="btnSkip">Skip <span data-g="skip"></span></button></div>
-<div id="say" class="bubble"><span class="who">Bento</span><span class="txt"></span></div>
+<div id="say" class="bubble"><span class="who">Bento</span><span class="txt"></span><button class="bcont">Continue</button></div>
 
 <style>
 #csBars::before,#csBars::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .4s}
@@ -327,7 +343,7 @@ button.go{background:linear-gradient(#ff9ab8,#ff6a9a);color:#fff;-webkit-text-st
   <div class="help">
     <div data-gt="{move} move"></div><div data-gt="{jump} jump"></div><div data-gt="{dash} dodge (i-frames)"></div><div data-gt="{attack} 5-hit combo"></div>
     <div data-gt="{parry} parry, hold to guard"></div><div data-gt="parry then {attack} counter"></div><div data-gt="{dash} then {attack} dash strike"></div><div data-gt="{jump}+{attack} twirl, {attack} dive"></div>
-    <div data-gt="{interact} wake / hold: torch"></div><div data-gt="{skills} bento skills"></div><div data-gt="{camera} camera · {zoom} zoom"></div><div data-gt="{map} map · {pack} backpack"></div>
+    <div data-gt="{interact} wake / hold: lantern"></div><div data-gt="{ability} active buddy skill"></div><div data-gt="{pick} quick pick (slow-mo)"></div><div data-gt="{camera} camera · {zoom} zoom"></div><div data-gt="{map} map · {pack} backpack"></div>
   </div>
   <div class="btns"><button class="go" id="btnResume">Resume</button><button id="btnMute">Sound: on</button><button id="btnQuality">Quality: high</button><button id="btnRestart">New forest</button></div>
 </div></div>
@@ -400,10 +416,11 @@ window.B = window.B || {};
   B.ramp = ramp;
   // ---- camera cut-away: hides whatever stands between the camera and Squish ----
   B.windU = { value: 0 };
-  B.cut = { t: { value: new T.Vector3() }, on: { value: 0 }, r: { value: 4 }, k: { value: 1.9 } };
-  B.patch = function (mat, sway = 0, cut = false) {
+  B.cut = { t: { value: new T.Vector3() }, on: { value: 0 }, r: { value: 4 }, k: { value: 1.9 }, all: { value: 0 } };
+  // cut: trees/buildings always fade; gated: everything else fades only while B.cut.all is on (cutscenes)
+  B.patch = function (mat, sway = 0, cut = false, gated = false) {
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uTime = B.windU; sh.uniforms.uCutT = B.cut.t; sh.uniforms.uCutOn = B.cut.on; sh.uniforms.uCutR = B.cut.r; sh.uniforms.uCutK = B.cut.k;
+      sh.uniforms.uTime = B.windU; sh.uniforms.uCutT = B.cut.t; sh.uniforms.uCutOn = B.cut.on; sh.uniforms.uCutR = B.cut.r; sh.uniforms.uCutK = B.cut.k; sh.uniforms.uCutAll = B.cut.all;
       let vs = 'uniform float uTime;\nvarying vec3 vCutW;\n' + sh.vertexShader;
       if (sway) vs = vs.replace('#include <begin_vertex>', [
         '#include <begin_vertex>', '#ifdef USE_INSTANCING',
@@ -415,7 +432,7 @@ window.B = window.B || {};
       if (!cut) return;
       // dithered (screen-door) fade so the cut-away has soft edges instead of a hard hole
       sh.fragmentShader = [
-        'uniform vec3 uCutT; uniform float uCutOn; uniform float uCutR; uniform float uCutK; varying vec3 vCutW;',
+        'uniform vec3 uCutT; uniform float uCutOn; uniform float uCutR; uniform float uCutK; uniform float uCutAll; varying vec3 vCutW;',
         'float cutBayer(vec2 p){ ivec2 i = ivec2(mod(p, 4.0)); int k = i.x + i.y * 4;',
         ' float b[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.); return (b[k] + 0.5) / 16.0; }',
         sh.fragmentShader].join('\n').replace('#include <clipping_planes_fragment>', [
@@ -423,17 +440,17 @@ window.B = window.B || {};
         'if (uCutOn > 0.5) { vec3 sg = uCutT - cameraPosition; float tt = clamp(dot(vCutW - cameraPosition, sg) / dot(sg, sg), 0., 1.);',
         ' float dd = length(vCutW - (cameraPosition + sg * tt)); float rr = uCutR * (0.3 + 0.7 * smoothstep(0., 1., tt * 1.1));',
         ' float f = (1.0 - smoothstep(rr * 0.45, rr, dd)) * (1.0 - smoothstep(0.9, 0.99, tt))',
-        '   * smoothstep(uCutK, uCutK + 0.9, length(vCutW - uCutT)) * smoothstep(uCutT.y - 1.3, uCutT.y - 0.5, vCutW.y);',
+        '   * smoothstep(uCutK, uCutK + 0.9, length(vCutW - uCutT)) * mix(smoothstep(uCutT.y - 1.3, uCutT.y - 0.5, vCutW.y), smoothstep(-0.2, 0.25, vCutW.y - (uCutT.y - 1.6)), uCutAll)' + (gated ? ' * uCutAll' : '') + ';',
         ' if (f > cutBayer(gl_FragCoord.xy)) discard; }'].join('\n'));
     };
-    mat.customProgramCacheKey = () => 'cut' + sway + (cut ? 'c' : '');
+    mat.customProgramCacheKey = () => 'cut' + sway + (cut ? 'c' : '') + (gated ? 'g' : '');
     return mat;
   };
   const matCache = new Map();
   B.toon = function (color, opts) {
     const key = opts ? null : color;
     if (key !== null && matCache.has(key)) return matCache.get(key);
-    const m = new T.MeshToonMaterial(Object.assign({ color, gradientMap: ramp }, opts || {}));
+    const m = B.patch(new T.MeshToonMaterial(Object.assign({ color, gradientMap: ramp }, opts || {})), 0, true, true);
     if (key !== null) matCache.set(key, m);
     return m;
   };
@@ -445,7 +462,7 @@ window.B = window.B || {};
     if (key !== null) cutCache.set(key, m); return m;
   };
   B.CUT = false;
-  B.inkMat = new T.MeshBasicMaterial({ color: 0x120a16, side: T.BackSide });
+  B.inkMat = B.patch(new T.MeshBasicMaterial({ color: 0x120a16, side: T.BackSide }), 0, true, true);
   B.inkMatSoft = new T.MeshBasicMaterial({ color: 0x0c1410, side: T.BackSide });
   // ink is patched once B.patch exists (below)
 
@@ -514,7 +531,7 @@ window.B = window.B || {};
   I.hit = (k) => I.pressed.has(k);
   // ---------- Xbox / standard gamepad ----------
   // A jump · B dodge · X/RT attack · Y interact · RB parry · D-pad & LB/LT skills · View map · Menu pause · RS backpack
-  const PADMAP = { 0: 'Space', 1: 'ShiftLeft', 3: 'KeyE', 4: 'Digit5', 6: 'Digit6', 8: 'KeyM', 9: 'Escape', 11: 'Tab', 12: 'Digit1', 15: 'Digit2', 13: 'Digit3', 14: 'Digit4' };
+  const PADMAP = { 0: 'Space', 1: 'ShiftLeft', 3: 'KeyE', 8: 'KeyM', 9: 'Escape' };
   I.mode = 'kb'; I.pad = { on: false, lx: 0, ly: 0, rx: 0, ry: 0, prev: [], hitIdx: new Set() }; I.realR = false; I.onMode = null;
   const setMode = (m) => { if (I.mode !== m) { I.mode = m; document.body.classList.toggle('padmode', m === 'pad'); I.onMode && I.onMode(m); } };
   addEventListener('keydown', () => setMode('kb')); addEventListener('mousedown', () => setMode('kb'));
@@ -863,7 +880,7 @@ window.B = window.B || {};
       const t0 = performance.now();
       this.layout(); this.buildPaths(); this.buildFields(); this.buildGround();
       this.buildSpawn(); this.landmarks.forEach((L) => this.buildLandmark(L)); this.pois.forEach((p) => this.buildPOI(p)); this.buildVeils();
-      this.buildPathProps(); this.buildFoliage(); this.buildAmbience();
+      this.buildPathProps(); this.buildFoliage(); this.buildAmbience(); this.buildLightZones();
       this.genMs = performance.now() - t0;
     }
 
@@ -1054,6 +1071,9 @@ window.B = window.B || {};
       const glow = B.glow(0xffe0a0, 2.6, 0.0); glow.position.y = 1.3; g.add(glow);
       this.addCircle(L.x, L.z, 1.4);
       L.shrine = g; L.shrineGlow = glow; L.top = new T.Vector3(L.x, y + 1.1, L.z);
+      // the buddy's shrine shares the light of its lanterns: when any is lit, the shrine glows and counts as light
+      const zone = new T.Mesh(new T.CircleGeometry(5.5, 40), new T.MeshBasicMaterial({ map: B.glowTex, color: 0xffd080, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+      zone.rotation.x = -Math.PI / 2; zone.position.set(L.x, y + 0.13, L.z); zone.scale.setScalar(1.2); this.root.add(zone); L.shrineZone = zone; L.lightOn = false;
     }
     torchRing(L, n, rad, off = 0) { for (let i = 0; i < n; i++) { const a = off + (i / n) * Math.PI * 2; const t = new Torch(this, L.x + Math.cos(a) * rad, L.z + Math.sin(a) * rad, L); L.torches.push(t); this.torches.push(t); } }
 
@@ -1357,8 +1377,8 @@ window.B = window.B || {};
       const mats = {}, hullMats = {};
       for (const kind in tpl) {
         const cut = ['pine', 'broad', 'maple', 'dead'].includes(kind);
-        mats[kind] = B.patch(new T.MeshToonMaterial({ vertexColors: true, gradientMap: B.ramp }), conf[kind].sway || 0, cut);
-        hullMats[kind] = B.patch(new T.MeshBasicMaterial({ color: 0x0c140e, side: T.BackSide }), conf[kind].sway || 0, cut);
+        mats[kind] = B.patch(new T.MeshToonMaterial({ vertexColors: true, gradientMap: B.ramp }), conf[kind].sway || 0, true, !cut);
+        hullMats[kind] = B.patch(new T.MeshBasicMaterial({ color: 0x0c140e, side: T.BackSide }), conf[kind].sway || 0, true, !cut);
       }
       let total = 0;
       for (const key in chunks) {
@@ -1389,9 +1409,18 @@ window.B = window.B || {};
       for (let i = 0; i < 46; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: mt, color: 0x9ab0c0, transparent: true, opacity: 0.1, depthWrite: false })); s.scale.set(18, 5, 1); s.userData = { x: (Math.random() - 0.5) * 120, z: (Math.random() - 0.5) * 120, ph: Math.random() * 10 }; this.scene.add(s); this.mist.push(s); }
     }
 
+    // fixed pools of light (lit stone lanterns, campfires, crystals, glowing shrines): Shades inside can be hurt
+    buildLightZones() {
+      this.lightZones = this.lights.filter((l) => !l.torch).map((l) => ({ pos: l.pos, r: Math.max(4.2, l.range * 0.45) }));
+      for (const z of this.lightZones) {
+        const y = this.heightAt(z.pos.x, z.pos.z), m = new T.Mesh(new T.CircleGeometry(z.r, 32), new T.MeshBasicMaterial({ map: B.glowTex, color: 0xffc070, transparent: true, opacity: 0.14, blending: T.AdditiveBlending, depthWrite: false, fog: false }));
+        m.rotation.x = -Math.PI / 2; m.position.set(z.pos.x, y + 0.1, z.pos.z); m.scale.setScalar(1.15); this.root.add(m);
+      }
+    }
     update(dt, t, center, defendingLm) {
       B.windU.value = t;
       for (const f of this.animated) f(t);
+      for (const L of this.landmarks) { L.lightOn = L.torches.some((tc) => tc.lit); const z = L.shrineZone; if (z) z.material.opacity = B.damp(z.material.opacity, L.lightOn ? 0.22 + Math.sin(t * 2) * 0.03 : 0, 4, dt); }
       for (const tc of this.torches) { const near = Math.abs(tc.pos.x - center.x) < 40 && Math.abs(tc.pos.z - center.z) < 40; tc.update(dt, t, defendingLm === tc.lm, near); }
       if (this.fires) for (const f of this.fires) if (Math.abs(f.x - center.x) < 40 && Math.abs(f.z - center.z) < 40 && Math.random() < dt * 10) B.fx.ember(f, 0xffb050);
       const pa = this.ff.geometry.attributes.position.array;
@@ -1439,7 +1468,7 @@ window.B = window.B || {};
 
   B.BENTO = [
     {
-      id: 'maki', name: 'Maki', kind: 'Sushi Roll', color: '#2f6a46', icon: ['#f4efe4', '#f07a4a', '#1e3a24'],
+      id: 'maki', rarity: 'common', name: 'Maki', kind: 'Sushi Roll', color: '#2f6a46', icon: ['#f4efe4', '#f07a4a', '#1e3a24'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.42, 0.44, 0.62, 14), 0xf4efe4, { y: 0.31, parent: b });
@@ -1450,11 +1479,11 @@ window.B = window.B || {};
         for (let i = 0; i < 14; i++) { const a = i * 2.4; const m = new T.Mesh(new T.SphereGeometry(0.018, 4, 3), B.basic(0x2a2420)); m.position.set(Math.cos(a) * 0.43, 0.25 + (i % 5) * 0.08, Math.sin(a) * 0.43); b.add(m); }
         return Object.assign({ body: b }, face(b, 0.38, 0.425));
       },
-      skill: { name: 'Wasabi Dash', desc: 'Blaze forward in a green streak, slicing every Shade in your path.', cd: 4, cost: 2 },
+      skill: { name: 'Wasabi Dash', desc: 'Blaze forward in a green streak, slicing every Shade in your path.', cd: 3, cost: 2 },
       passive: { name: 'Extra Roll', desc: '+1 dash charge.', apply: (m) => (m.dashCharges += 1) },
     },
     {
-      id: 'tempura', name: 'Tempura', kind: 'Fried Shrimp', color: '#d98a2a', icon: ['#e8a84a', '#f05a3a', '#b86a20'],
+      id: 'tempura', rarity: 'rare', name: 'Tempura', kind: 'Fried Shrimp', color: '#d98a2a', icon: ['#e8a84a', '#f05a3a', '#b86a20'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.IcosahedronGeometry(0.38, 1), 0xe8a84a, { y: 0.48, sy: 1.35, sx: 1.0, sz: 0.9, parent: b, facet: true });
@@ -1462,11 +1491,11 @@ window.B = window.B || {};
         [-0.12, 0, 0.12].forEach((x, i) => P(new T.ConeGeometry(0.1, 0.32, 5), 0xf0503a, { x, y: 1.0, z: -0.05, rz: x * 2.4, parent: b, facet: true }));
         return Object.assign({ body: b }, face(b, 0.46, 0.35));
       },
-      skill: { name: 'Crispy Guard', desc: 'A golden batter bubble absorbs all damage for 5s and scorches Shades that touch it.', cd: 14, cost: 2 },
+      skill: { name: 'Crispy Guard', desc: 'A golden batter bubble absorbs all damage for 5s and scorches Shades that touch it.', cd: 9, cost: 2 },
       passive: { name: 'Crunchy Reflex', desc: 'Parry window +60%.', apply: (m) => (m.parryWin *= 1.6) },
     },
     {
-      id: 'onigiri', name: 'Onigiri', kind: 'Rice Ball', color: '#5a6a7a', icon: ['#f6f2ea', '#1e2a22', '#f6f2ea'],
+      id: 'onigiri', rarity: 'common', name: 'Onigiri', kind: 'Rice Ball', color: '#5a6a7a', icon: ['#f6f2ea', '#1e2a22', '#f6f2ea'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.52, 0.52, 0.42, 3), 0xf6f2ea, { y: 0.42, rx: -Math.PI / 2, parent: b });
@@ -1475,11 +1504,11 @@ window.B = window.B || {};
         P(new T.SphereGeometry(0.05, 6, 4), 0xd04a5a, { y: 0.7, z: 0.2, parent: b, outline: 0 });
         return Object.assign({ body: b }, face(b, 0.42, 0.22));
       },
-      skill: { name: 'Comfort Bite', desc: 'Heal Bento for 40 HP and soothe the buddy you are defending.', cd: 12, cost: 2 },
+      skill: { name: 'Comfort Bite', desc: 'Heal Bento for 40 HP and soothe the buddy you are defending.', cd: 7, cost: 2 },
       passive: { name: 'Warm Rice', desc: 'Slowly regenerate health (+1.5 HP/s).', apply: (m) => (m.regen += 1.5) },
     },
     {
-      id: 'harumaki', name: 'Harumaki', kind: 'Spring Roll', color: '#b8742a', icon: ['#d8963a', '#7ac04a', '#a8601e'],
+      id: 'harumaki', rarity: 'rare', name: 'Harumaki', kind: 'Spring Roll', color: '#b8742a', icon: ['#d8963a', '#7ac04a', '#a8601e'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.28, 0.3, 0.82, 10), 0xd8963a, { y: 0.48, parent: b, facet: true });
@@ -1489,11 +1518,11 @@ window.B = window.B || {};
         [0.15, -0.12].forEach((x, i) => P(new T.ConeGeometry(0.06, 0.22, 4), 0x7ac04a, { x, y: 1.1, rz: x * 3, parent: b, outline: 0.012 }));
         return Object.assign({ body: b }, face(b, 0.52, 0.3, 0.9));
       },
-      skill: { name: 'Firecracker Spin', desc: 'Three crackling bursts blast Shades away from you.', cd: 9, cost: 2 },
+      skill: { name: 'Firecracker Spin', desc: 'Three crackling bursts blast Shades away from you.', cd: 6, cost: 2 },
       passive: { name: 'Slow Burn', desc: 'Lanterns burn 50% longer and light twice as fast.', apply: (m) => { m.torchBurn *= 1.5; m.relight *= 2; } },
     },
     {
-      id: 'veggie', name: 'Yasai', kind: 'Veggie Bundle', color: '#4a8a3a', icon: ['#4a9a3a', '#f08a2a', '#ff8ab0'],
+      id: 'veggie', rarity: 'epic', name: 'Yasai', kind: 'Veggie Bundle', color: '#4a8a3a', icon: ['#4a9a3a', '#f08a2a', '#ff8ab0'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.34, 0.3, 0.6, 9), 0x9ad06a, { y: 0.3, parent: b, facet: true });
@@ -1503,11 +1532,11 @@ window.B = window.B || {};
         [[0.2, 0.05], [0.26, -0.1], [0.14, -0.18]].forEach(([x, z]) => P(new T.ConeGeometry(0.06, 0.6, 5), 0xf08a2a, { x, y: 0.88, z, rx: Math.PI, rz: -0.25, parent: b, facet: true }));
         return Object.assign({ body: b }, face(b, 0.43, 0.37, 0.9));
       },
-      skill: { name: 'Sprout Snare', desc: 'Roots burst from the ground and bind nearby Shades for 3s.', cd: 11, cost: 2 },
+      skill: { name: 'Sprout Snare', desc: 'Roots burst from the ground and bind nearby Shades for 3s.', cd: 7, cost: 2 },
       passive: { name: 'Green Glow', desc: 'Lantern radius +35%.', apply: (m) => (m.torchRadius *= 1.35) },
     },
     {
-      id: 'tamago', name: 'Tamago', kind: 'Sweet Omelet', color: '#d8b02a', icon: ['#ffd84a', '#f6f2ea', '#1e2a22'],
+      id: 'tamago', rarity: 'legendary', name: 'Tamago', kind: 'Sweet Omelet', color: '#d8b02a', icon: ['#ffd84a', '#f6f2ea', '#1e2a22'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.BoxGeometry(0.72, 0.3, 0.46), 0xf6f2ea, { y: 0.15, parent: b });
@@ -1516,11 +1545,11 @@ window.B = window.B || {};
         P(new T.BoxGeometry(0.2, 0.78, 0.53), 0x1e2a22, { y: 0.4, x: -0.24, parent: b, outline: 0.012 });
         return Object.assign({ body: b }, face(b, 0.5, 0.26));
       },
-      skill: { name: 'Sunny Flash', desc: 'A blinding nova damages and stuns Shades, and relights every lantern it touches.', cd: 16, cost: 3 },
+      skill: { name: 'Sunny Flash', desc: 'A blinding nova damages and stuns Shades, bathes them in light for 5s, and relights every lantern in a wide area.', cd: 10, cost: 3 },
       passive: { name: 'Golden Fold', desc: 'Combo finishers deal +50% damage; Umami gain +25%.', apply: (m) => { m.finisher *= 1.5; m.umami *= 1.25; } },
     },
     {
-      id: 'gyoza', name: 'Gyoza', kind: 'Pan Dumpling', color: '#c8904a', icon: ['#f0dcb0', '#c8904a', '#a8703a'],
+      id: 'gyoza', rarity: 'epic', name: 'Gyoza', kind: 'Pan Dumpling', color: '#c8904a', icon: ['#f0dcb0', '#c8904a', '#a8703a'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.SphereGeometry(0.42, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0xf0dcb0, { y: 0.12, sx: 1.25, sy: 1.25, sz: 0.8, parent: b });
@@ -1528,11 +1557,11 @@ window.B = window.B || {};
         for (let i = 0; i < 5; i++) P(new T.ConeGeometry(0.07, 0.16, 4), 0xe8d0a0, { x: -0.3 + i * 0.15, y: 0.66, rz: (i - 2) * 0.12, parent: b, outline: 0.01 });
         return Object.assign({ body: b }, face(b, 0.34, 0.3, 0.9));
       },
-      skill: { name: 'Steam Burst', desc: 'A scalding steam cloud surrounds you, hurting Shades inside it for 4s.', cd: 10, cost: 2 },
+      skill: { name: 'Steam Burst', desc: 'A scalding steam cloud surrounds you, hurting Shades inside it for 4s.', cd: 6, cost: 2 },
       passive: { name: 'Crispy Bottom', desc: 'Lantern embers deal double damage.', apply: (m) => (m.emberDmg += 2) },
     },
     {
-      id: 'edamame', name: 'Edamame', kind: 'Bean Pod', color: '#5a9a3a', icon: ['#7ac04a', '#9ad86a', '#4a8a2a'],
+      id: 'edamame', rarity: 'rare', name: 'Edamame', kind: 'Bean Pod', color: '#5a9a3a', icon: ['#7ac04a', '#9ad86a', '#4a8a2a'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.SphereGeometry(0.3, 12, 10), 0x7ac04a, { y: 0.5, sx: 0.85, sy: 1.6, sz: 0.7, parent: b });
@@ -1540,11 +1569,11 @@ window.B = window.B || {};
         P(new T.ConeGeometry(0.05, 0.2, 4), 0x4a8a2a, { y: 1.02, parent: b, outline: 0.01 });
         return Object.assign({ body: b }, face(b, 0.52, 0.27, 0.75));
       },
-      skill: { name: 'Bean Barrage', desc: 'Pop six homing beans at the nearest Shades.', cd: 8, cost: 2 },
+      skill: { name: 'Bean Barrage', desc: 'Pop six homing beans at the nearest Shades.', cd: 5, cost: 2 },
       passive: { name: 'Pod Squad', desc: 'Lanterns fire +1 ember per volley.', apply: (m) => (m.emberCount += 1) },
     },
     {
-      id: 'takoyaki', name: 'Takoyaki', kind: 'Octopus Ball', color: '#b8743a', icon: ['#c8843a', '#5a2a1a', '#ffffff'],
+      id: 'takoyaki', rarity: 'rare', name: 'Takoyaki', kind: 'Octopus Ball', color: '#b8743a', icon: ['#c8843a', '#5a2a1a', '#ffffff'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.SphereGeometry(0.42, 14, 12), 0xc8843a, { y: 0.42, parent: b });
@@ -1554,44 +1583,44 @@ window.B = window.B || {};
         P(new T.CylinderGeometry(0.015, 0.015, 0.7, 4), 0xe8d8b0, { y: 0.9, x: 0.1, rz: -0.4, parent: b, outline: 0.01 });
         return Object.assign({ body: b }, face(b, 0.38, 0.4, 0.95));
       },
-      skill: { name: 'Takoyaki Bomb', desc: 'Lob a sizzling ball ahead that explodes on landing.', cd: 9, cost: 2 },
+      skill: { name: 'Takoyaki Bomb', desc: 'Lob a sizzling ball ahead that explodes on landing.', cd: 6, cost: 2 },
       passive: { name: 'Hot Plate', desc: 'Lanterns fire embers 40% faster.', apply: (m) => (m.emberRate *= 1.4) },
     },
     {
-      id: 'umeboshi', name: 'Umeboshi', kind: 'Pickled Plum', color: '#c83a52', icon: ['#d8405a', '#4a9a3a', '#a82a40'],
+      id: 'umeboshi', rarity: 'common', name: 'Umeboshi', kind: 'Pickled Plum', color: '#c83a52', icon: ['#d8405a', '#4a9a3a', '#a82a40'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.IcosahedronGeometry(0.4, 1), 0xd8405a, { y: 0.4, sy: 0.92, parent: b, facet: true });
         P(new T.ConeGeometry(0.09, 0.28, 4), 0x4a9a3a, { y: 0.82, x: 0.08, rz: -0.6, sz: 0.4, parent: b, outline: 0.01 });
         return Object.assign({ body: b }, face(b, 0.4, 0.37, 0.95));
       },
-      skill: { name: 'Sour Shock', desc: 'A puckering pulse stuns every nearby Shade for 2.5s.', cd: 12, cost: 2 },
+      skill: { name: 'Sour Shock', desc: 'A puckering pulse stuns every nearby Shade for 2.5s.', cd: 7, cost: 2 },
       passive: { name: 'Tangy', desc: 'Umami gain +30%.', apply: (m) => (m.umami *= 1.3) },
     },
     {
-      id: 'inari', name: 'Inari', kind: 'Tofu Pouch', color: '#c8903a', icon: ['#d8a050', '#f6f2ea', '#a8702a'],
+      id: 'inari', rarity: 'common', name: 'Inari', kind: 'Tofu Pouch', color: '#c8903a', icon: ['#d8a050', '#f6f2ea', '#a8702a'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.SphereGeometry(0.42, 12, 10), 0xd8a050, { y: 0.36, sx: 1.15, sy: 0.85, sz: 0.85, parent: b, facet: true });
         P(new T.SphereGeometry(0.3, 12, 8), 0xf6f2ea, { y: 0.66, sx: 1.2, sy: 0.5, sz: 0.75, parent: b, outline: 0.015 });
         return Object.assign({ body: b }, face(b, 0.36, 0.36, 0.95));
       },
-      skill: { name: 'Golden Pouch', desc: 'Heal 20 HP and wrap yourself in a 2.5s shield.', cd: 12, cost: 2 },
+      skill: { name: 'Golden Pouch', desc: 'Heal 20 HP and wrap yourself in a 2.5s shield.', cd: 7, cost: 2 },
       passive: { name: 'Sweet Stuffing', desc: 'Max health +30.', apply: (m) => (m.maxHp += 30) },
     },
     {
-      id: 'dango', name: 'Dango', kind: 'Sweet Skewer', color: '#e07aa0', icon: ['#ff9ab8', '#fff4ea', '#8ad06a'],
+      id: 'dango', rarity: 'epic', name: 'Dango', kind: 'Sweet Skewer', color: '#e07aa0', icon: ['#ff9ab8', '#fff4ea', '#8ad06a'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.025, 0.025, 1.3, 5), 0xd8b880, { y: 0.6, parent: b, outline: 0.01 });
         [[0x8ad06a, 0.28], [0xfff4ea, 0.6], [0xff9ab8, 0.92]].forEach(([c, y]) => P(new T.SphereGeometry(0.2, 12, 10), c, { y, parent: b, outline: 0.02 }));
         return Object.assign({ body: b }, face(b, 0.62, 0.19, 0.6));
       },
-      skill: { name: 'Dango Drop', desc: 'Three dango plummet from the sky onto nearby Shades.', cd: 10, cost: 2 },
+      skill: { name: 'Dango Drop', desc: 'Three dango plummet from the sky onto nearby Shades.', cd: 6, cost: 2 },
       passive: { name: 'Sugar Glow', desc: 'Lantern radius +15% and embers +1 damage.', apply: (m) => { m.torchRadius *= 1.15; m.emberDmg += 1; } },
     },
     {
-      id: 'karaage', name: 'Karaage', kind: 'Fried Chicken', color: '#c8782a', icon: ['#c8782a', '#f0d040', '#a85a1a'],
+      id: 'karaage', rarity: 'rare', name: 'Karaage', kind: 'Fried Chicken', color: '#c8782a', icon: ['#c8782a', '#f0d040', '#a85a1a'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.IcosahedronGeometry(0.36, 0), 0xc8782a, { y: 0.36, parent: b, facet: true });
@@ -1600,22 +1629,22 @@ window.B = window.B || {};
         P(new T.ConeGeometry(0.14, 0.3, 3), 0xf0d040, { y: 0.25, x: 0.38, rz: -1.2, parent: b, outline: 0.01 });
         return Object.assign({ body: b }, face(b, 0.36, 0.33, 0.9));
       },
-      skill: { name: 'Crunch Rage', desc: 'For 6s your chopsticks hit 50% harder.', cd: 14, cost: 2 },
+      skill: { name: 'Crunch Rage', desc: 'For 6s your chopsticks hit 50% harder.', cd: 9, cost: 2 },
       passive: { name: 'Extra Crispy', desc: 'Chopstick damage +20%.', apply: (m) => (m.atk *= 1.2) },
     },
     {
-      id: 'mochi', name: 'Mochi', kind: 'Rice Cake', color: '#d8c8c0', icon: ['#faf4ee', '#ffb8cc', '#e8e0d8'],
+      id: 'mochi', rarity: 'common', name: 'Mochi', kind: 'Rice Cake', color: '#d8c8c0', icon: ['#faf4ee', '#ffb8cc', '#e8e0d8'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.SphereGeometry(0.46, 16, 12), 0xfaf4ee, { y: 0.3, sy: 0.7, parent: b });
         P(new T.SphereGeometry(0.12, 8, 6), 0xffb8cc, { y: 0.6, x: 0.18, sy: 0.6, parent: b, outline: 0 });
         return Object.assign({ body: b }, face(b, 0.32, 0.42, 1));
       },
-      skill: { name: 'Mochi Bounce', desc: 'Spring high into the air and dive-slam the ground.', cd: 8, cost: 2 },
+      skill: { name: 'Mochi Bounce', desc: 'Spring high into the air and dive-slam the ground.', cd: 5, cost: 2 },
       passive: { name: 'Stretchy', desc: 'Dodges recharge 40% faster.', apply: (m) => (m.dashRe *= 1.4) },
     },
     {
-      id: 'miso', name: 'Miso', kind: 'Soup Bowl', color: '#6a8ab0', icon: ['#f0ece4', '#b8864a', '#4a6aa0'],
+      id: 'miso', rarity: 'legendary', name: 'Miso', kind: 'Soup Bowl', color: '#6a8ab0', icon: ['#f0ece4', '#b8864a', '#4a6aa0'],
       build(g) {
         const b = new T.Group(); g.add(b);
         P(new T.CylinderGeometry(0.46, 0.3, 0.5, 14), 0xf0ece4, { y: 0.3, parent: b });
@@ -1624,11 +1653,31 @@ window.B = window.B || {};
         [[0.12, 0.05], [-0.12, -0.08]].forEach(([x, z]) => P(new T.BoxGeometry(0.1, 0.08, 0.1), 0xfffaf0, { x, y: 0.58, z, parent: b, outline: 0.01 }));
         return Object.assign({ body: b }, face(b, 0.24, 0.42, 0.9));
       },
-      skill: { name: 'Warm Miso', desc: 'Refuel every lit lantern nearby and fire a triple ember volley.', cd: 14, cost: 2 },
+      skill: { name: 'Warm Miso', desc: 'Light and refuel every lantern in a wide area, then each fires a triple ember volley.', cd: 9, cost: 2 },
       passive: { name: 'Hearty Broth', desc: 'Lanterns burn 40% longer and fire +1 ember.', apply: (m) => { m.torchBurn *= 1.4; m.emberCount += 1; } },
     },
   ];
   B.bentoById = (id) => B.BENTO.find((d) => d.id === id);
+  // rarity: ranked by how strong the skill + passive pair is; weight = chance a landmark rolls that tier
+  B.RARITY = {
+    common: { name: 'Common', color: '#7a9a6a', glow: 0x9ad08a, weight: 50, gem: '●' },
+    rare: { name: 'Rare', color: '#3a86e0', glow: 0x6ab0ff, weight: 30, gem: '◆' },
+    epic: { name: 'Epic', color: '#a050e0', glow: 0xc080ff, weight: 15, gem: '✦' },
+    legendary: { name: 'Legendary', color: '#e0a018', glow: 0xffd040, weight: 5, gem: '★' },
+  };
+  B.badge = (def) => { const R = B.RARITY[def.rarity]; return `<span class="rar r-${def.rarity}">${R.gem} ${R.name}</span>`; };
+  // pick n distinct buddies: roll a tier by weight, then a buddy of that tier
+  B.rollBuddies = (rng, n) => {
+    const pool = [...B.BENTO], out = [];
+    while (out.length < n && pool.length) {
+      const tiers = Object.keys(B.RARITY).filter((t) => pool.some((d) => d.rarity === t));
+      let w = tiers.reduce((s, t) => s + B.RARITY[t].weight, 0) * rng(), tier = tiers[0];
+      for (const t of tiers) { w -= B.RARITY[t].weight; if (w <= 0) { tier = t; break; } }
+      const opts = pool.filter((d) => d.rarity === tier), d = opts[Math.floor(rng() * opts.length)];
+      out.push(d); pool.splice(pool.indexOf(d), 1);
+    }
+    return out;
+  };
 
   // ---- icon for HUD (canvas) ----
   B.bentoIcon = (def, size = 64) => {
@@ -1719,12 +1768,12 @@ window.B = window.B || {};
         [0xff9ab8, 0xfff4ea, 0x8ad06a].forEach((c, i) => { const t = tg[i % Math.max(1, tg.length)]; const at = t ? t.pos.clone() : pos.clone().add(new T.Vector3(Math.cos(i * 2.1) * 3, 0, Math.sin(i * 2.1) * 3)); G.lob(at.clone().setY(at.y + 12), at, 0.45 + i * 0.15, 2.8, 22, c); }); break; }
       case 'karaage': G.rageT = 6; B.fx.burst(pos.clone().setY(pos.y + 1), 0xff8a3a, 24, 4, 0.35, 0.6); break;
       case 'mochi': p.vy = 13; p.onGround = false; p.state = 'move'; p.airTwirl = true; p.airDive = false; p.sq.v += 10; { let t = 0; G.tweens.push((dt) => { t += dt; if (t > 0.42) { if (!p.onGround) p.beginSpecial(G, 'dive'); return true; } return false; }); } break;
-      case 'miso': { let n = 0; G.world.torches.forEach((t) => { if (t.lit && t.pos.distanceTo(pos) < 30) { t.fuel = 1; n++; G.emberVolley(t, 3); } }); B.fx.ring(pos, 0xffb060, 5, 0.5); if (!n) G.hud.toast('No lit lanterns nearby'); break; }
+      case 'miso': { let n = 0; G.world.torches.forEach((t) => { if (t.pos.distanceTo(pos) < 45) { if (!t.lit) t.setLit(true); t.fuel = 1; n++; G.emberVolley(t, 3); } }); B.fx.ring(pos, 0xffb060, 12, 0.7); if (!n) G.hud.toast('No lanterns in range'); break; }
       case 'tamago': {
         B.fx.ring(pos, 0xffe070, 9.5, 0.7, 1); B.fx.ring(pos, 0xffffff, 6, 0.4, 0.5); B.fx.burst(pos.clone().setY(pos.y + 1), 0xfff0a0, 40, 12, 0.5, 0.7);
         G.flash = 0.35; B.fx.shake(0.5); B.fx.hitstop(0.08);
-        G.shadesNear(pos, 9.5).forEach((s) => { s.damage(35, pos, 9, G); s.stun(2); });
-        G.world.torches.forEach((t) => { if (t.pos.distanceTo(pos) < 10 && (!t.lit || t.fuel < 1)) { t.setLit(true); } });
+        G.shadesNear(pos, 9.5).forEach((s) => { s.lightT = 5; s.damage(35, pos, 9, G); s.stun(2); });
+        G.world.torches.forEach((t) => { if (t.pos.distanceTo(pos) < 45 && (!t.lit || t.fuel < 1)) { t.setLit(true); } });
         break;
       }
     }
@@ -2014,7 +2063,8 @@ window.B = window.B || {};
         if (Math.sign(prev) !== Math.sign(now)) { sq.v -= 2.2; if (sp > 4) B.audio.play('step'); if (Math.random() < 0.4) B.fx.smoke(V.copy(this.pos).setY(this.pos.y + 0.1), 1, 0x7a6a54, 0.35, 0.3, 0.25); }
         bob = Math.abs(now) * 0.16;
       } else this.phase = 0;
-      if (s === 'move' && !moving && this.onGround) sq.y += Math.sin(t * 2.6) * 0.012; // breathing
+      if (s === 'move' && !moving && this.onGround) sq.y += Math.sin(t * 2.6) * 0.72 * dt; // breathing (per second, so slow-mo stays calm)
+      if (B.game && B.game.state === 'pick') { sq.y = B.lerp(sq.y, 1, 0.12); sq.v *= 0.85; }
       const dashing = s === 'dash' || s === 'dashAtk' || s === 'dive';
       this.stretch = B.damp(this.stretch, dashing ? 1.45 : 1, 20, dt);
       const sy = sq.y * (dashing ? 0.82 : 1), sxz = 1 / Math.sqrt(sy);
@@ -2072,7 +2122,7 @@ window.B = window.B || {};
       }
       this.bubble.visible = this.shield > 0; if (this.shield > 0) { this.bubble.material.opacity = 0.15 + Math.sin(t * 8) * 0.05 + (this.shield < 1 ? Math.sin(t * 30) * 0.08 : 0); this.bubble.rotation.y += dt; }
       this.guardGlow.material.opacity = s === 'parry' ? 0.9 : s === 'guard' ? 0.35 : 0;
-      this.root.visible = !(this.iframes > 0 && s !== 'dash' && Math.sin(t * 50) > 0.6);
+      this.root.visible = !(this.iframes > 0 && s !== 'dash' && B.game.state === 'playing' && Math.sin(t * 50) > 0.6);
     }
   }
   B.Squish = Squish;
@@ -2099,7 +2149,7 @@ window.B = window.B || {};
   class Shade {
     constructor(G, kind, x, z, opts = {}) {
       const K = (this.K = KINDS[kind]); this.kind = kind; this.G = G;
-      this.hp = this.maxHp = K.hp * (opts.hpMul || 1); this.alive = true; this.dying = 0; this.spawnT = opts.instant ? 0 : 0.8;
+      this.hp = this.maxHp = K.hp * 1.3 * (opts.hpMul || 1); this.dmg = K.dmg * (opts.dmgMul || 1); this.lightT = 0; this.immT = 0; this.alive = true; this.dying = 0; this.spawnT = opts.instant ? 0 : 0.8;
       this.pos = new T.Vector3(x, G.world.heightAt(x, z), z); this.kv = new T.Vector3(); this.yaw = Math.random() * 6;
       this.state = 'idle'; this.st = 0; this.stunT = 0; this.rootT = 0; this.weak = 0; this.flash = 0; this.ph = Math.random() * 10; this.smokeT = 0;
       this.anchor = opts.anchor ? opts.anchor.clone() : this.pos.clone(); this.leash = opts.leash || 12; this.role = opts.role || 'guard'; this.lm = opts.lm || null;
@@ -2126,8 +2176,14 @@ window.B = window.B || {};
     stun(t) { if (this.G.token === this) this.releaseToken(this.G); this.stunT = Math.max(this.stunT, t); if (this.state === 'windup' || this.state === 'lunge') this.state = 'recover'; this.st = 0; }
     root_(t) { this.rootT = Math.max(this.rootT, t); }
     root(t) { this.root_(t); }
+    lit() { return this.inLight || this.lightT > 0; }
     damage(amount, from, knock, G, opts = {}) {
       if (!this.alive || this.spawnT > 0) return false;
+      if (!this.lit()) { // Shades shrug off everything outside the light — but can still be knocked around (into it!)
+        if (from) { V.subVectors(this.pos, from).setY(0).normalize(); this.kv.addScaledVector(V, knock * 0.9 * (1 - this.K.knockRes)); }
+        if (this.immT <= 0) { this.immT = 0.45; B.fx.text(this.pos.clone().setY(this.pos.y + 2.1 * this.K.scale), 'no light!', 'immune'); B.fx.spark(this.pos.clone().setY(this.pos.y + 1.1 * this.K.scale), 0x8a80a0, 6, 3, 0.15); }
+        G.onImmune && G.onImmune(this); return false;
+      }
       const dmg = amount;
       this.hp -= dmg; this.flash = 0.12;
       if (from) { V.subVectors(this.pos, from).setY(0).normalize(); this.kv.addScaledVector(V, knock * (1 - this.K.knockRes)); }
@@ -2162,10 +2218,12 @@ window.B = window.B || {};
       const K = this.K, t = G.time; this.ph += dt;
       if (this.dying > 0) { this.dying -= dt; const k = 1 - this.dying / 0.6; this.root.scale.setScalar(K.scale * (1 + k * 0.6)); this.mat.opacity = 0.86 * (1 - k); this.rim.opacity = 0.4 * (1 - k); this.eyeMat.color.setHex(0xffffff); this.root.position.y += dt * 1.5; return this.dying <= 0; }
       if (this.spawnT > 0) { this.spawnT -= dt; const k = 1 - Math.max(0, this.spawnT) / 0.8; this.root.scale.setScalar(K.scale * B.smooth(k)); this.root.position.copy(this.pos).setY(this.pos.y - (1 - k) * 1.2); return false; }
-      this.st += dt; this.stunT = Math.max(0, this.stunT - dt); this.rootT = Math.max(0, this.rootT - dt);
+      this.st += dt; this.stunT = Math.max(0, this.stunT - dt); this.rootT = Math.max(0, this.rootT - dt); this.lightT = Math.max(0, this.lightT - dt); this.immT -= dt;
       // lantern light: a gentle slow (embers are fired by the lanterns themselves)
       let slow = 1; this.inLight = false;
       for (const tc of G.litTorches) { if (Math.hypot(this.pos.x - tc.pos.x, this.pos.z - tc.pos.z) < tc.radius) { slow = 0.78; this.inLight = true; break; } }
+      if (!this.inLight) for (const L of G.world.landmarks) { if (L.lightOn && Math.abs(this.pos.x - L.x) < 5.5 && Math.abs(this.pos.z - L.z) < 5.5 && Math.hypot(this.pos.x - L.x, this.pos.z - L.z) < 5.5) { this.inLight = true; break; } }
+      if (!this.inLight) for (const z of G.world.lightZones) { if (Math.abs(this.pos.x - z.pos.x) < z.r && Math.abs(this.pos.z - z.pos.z) < z.r && Math.hypot(this.pos.x - z.pos.x, this.pos.z - z.pos.z) < z.r) { this.inLight = true; break; } }
       const sp0 = G.world.spawn; if (Math.hypot(this.pos.x - sp0.x, this.pos.z - sp0.z) < 12.5 && this.role !== 'wave') { V.set(this.pos.x - sp0.x, 0, this.pos.z - sp0.z).normalize(); this.kv.addScaledVector(V, 10 * dt); }
       const tgt = this.pickTarget(G); let move = V2.set(0, 0, 0), spd = K.speed * slow;
       if (G.token === this && (!tgt || tgt.kind !== 'player') && this.state !== 'lunge' && this.state !== 'recover') this.releaseToken(G);
@@ -2222,12 +2280,12 @@ window.B = window.B || {};
       if (tgt.kind === 'player') {
         const P = G.player, d = Math.hypot(P.pos.x - this.pos.x, P.pos.z - this.pos.z);
         if (d > K.range + 0.9 || Math.abs(P.pos.y - this.pos.y) > 1.6) return;
-        const r = P.receiveHit(K.dmg, this.pos, G);
+        const r = P.receiveHit(this.dmg, this.pos, G);
         if (r === 'parry') G.onParry(this);
         else if (r === 'shield') { this.damage(10, P.pos, 9, G); }
       } else if (tgt.kind === 'creature') {
         const c = G.defense && G.defense.lm.creature; if (!c) return;
-        if (Math.hypot(c.base.x - this.pos.x, c.base.z - this.pos.z) < K.range + 2) { c.hurt(K.dmg * 0.55); B.fx.spark(c.base.clone().setY(c.base.y + 0.6), 0xc080ff, 6, 3); }
+        if (Math.hypot(c.base.x - this.pos.x, c.base.z - this.pos.z) < K.range + 2) { c.hurt(this.dmg * 0.55); B.fx.spark(c.base.clone().setY(c.base.y + 0.6), 0xc080ff, 6, 3); }
       }
     }
     animate(dt, t) {
@@ -2246,9 +2304,9 @@ window.B = window.B || {};
       this.eyeMat.color.setHex(this.stunT > 0 ? 0xfff07a : angry ? 0xff3040 : this.flash > 0 ? 0xffffff : K.eye);
       this.eyeGlow.material.color.copy(this.eyeMat.color); this.eyeGlow.material.opacity = angry ? 0.9 : 0.45;
       this.flash = Math.max(0, this.flash - dt);
-      this.mat.color.setHex(this.flash > 0 ? 0x8a6ab0 : this.inLight ? 0x3a1c22 : 0x1a0f2a);
-      this.rim.color.setHex(this.inLight ? 0xff9a40 : this.K.rim); this.rim.opacity = this.inLight ? 0.6 + Math.sin(this.ph * 9) * 0.18 : 0.4;
-      if (this.inLight && Math.random() < dt * 5) B.fx.mote(V.copy(this.pos).setY(this.pos.y + 0.8 + Math.random() * this.K.scale), 0xffb060, 0.18, 1.2, 0.5);
+      const lit = this.lit(); this.mat.color.setHex(this.flash > 0 ? 0x8a6ab0 : lit ? 0x3a1c22 : 0x1a0f2a);
+      this.rim.color.setHex(lit ? (this.lightT > 0 && !this.inLight ? 0xffe060 : 0xff9a40) : this.K.rim); this.rim.opacity = lit ? 0.6 + Math.sin(this.ph * 9) * 0.18 : 0.4;
+      if (lit && Math.random() < dt * 5) B.fx.mote(V.copy(this.pos).setY(this.pos.y + 0.8 + Math.random() * this.K.scale), 0xffb060, 0.18, 1.2, 0.5);
       this.tele.material.opacity = s === 'windup' ? 0.25 + swell * 0.55 : 0; this.tele.scale.setScalar(K.range * (0.6 + swell * 0.5) / K.scale);
       if (this.rootT > 0) this.body.position.y = 0.75;
       this.smokeT -= dt; if (this.smokeT <= 0) { this.smokeT = 0.12 + Math.random() * 0.1; B.fx.smoke(V.copy(this.pos).setY(this.pos.y + 0.4 * K.scale + Math.random() * 0.4), 1, 0x150c22, 0.8 * K.scale, 0.6, 0.45); }
@@ -2279,7 +2337,7 @@ window.B = window.B || {};
       for (let k = 0; k < 10; k++) {
         const a = Math.random() * Math.PI * 2, r = L.R + 6 + Math.random() * 6, x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r;
         if (Math.abs(x) > B.BOUND - 2 || Math.abs(z) > B.BOUND - 2 || Math.hypot(x - G.world.spawn.x, z - G.world.spawn.z) < 14) continue;
-        const s = new Shade(G, kind, x, z, { role: 'wave', lm: L, hpMul: 1 + L.tier * 0.08 }); G.shades.push(s); this.spawned.push(s); return;
+        const s = new Shade(G, kind, x, z, { role: 'wave', lm: L, hpMul: 1 + L.tier * 0.16, dmgMul: 1 + L.tier * 0.07 }); G.shades.push(s); this.spawned.push(s); return;
       }
     }
     alive() { return this.spawned.filter((s) => s.alive).length; }
@@ -2319,12 +2377,12 @@ window.B = window.B || {};
   const dpad = (d) => `<i class="pd pd-${d}"><svg viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z" fill="#2a2a30"/><path class="arm" d="${{ u: 'M7.5 1.5h5v6h-5z', r: 'M12.5 7.5h6v5h-6z', d: 'M7.5 12.5h5v6h-5z', l: 'M1.5 7.5h6v5h-6z' }[d]}" fill="#fff"/></svg></i>`;
   const PAD = {
     move: pb('L', 'ps'), camera: pb('R', 'ps'), zoom: pb('R', 'ps') + '↕', jump: pb('A', 'pA'), attack: pb('X', 'pX'), dash: pb('B', 'pB'), interact: pb('Y', 'pY'),
-    parry: pill('RB'), skill1: dpad('u'), skill2: dpad('r'), skill3: dpad('d'), skill4: dpad('l'), skill5: pill('LB'), skill6: pill('LT'),
-    map: pill('View'), pause: pill('Menu'), pack: pb('R3', 'ps'), next: pill('LB'), confirm: pb('A', 'pA'), skip: pb('A', 'pA'), skills: dpad('u') + pill('LB') + pill('LT'),
+    parry: pill('RB'), ability: pill('LB'), pick: pb('R3', 'ps'), skill1: dpad('u'), skill2: dpad('r'), skill3: dpad('d'), skill4: dpad('l'), skill5: pill('LB'), skill6: pill('LT'),
+    map: pill('View'), pause: pill('Menu'), pack: pb('R3', 'ps'), next: '', confirm: pb('A', 'pA'), skip: pb('A', 'pA'), skills: dpad('u') + pill('LB') + pill('LT'),
   };
   const KB = {
     move: '<kbd>WASD</kbd>', camera: '<kbd>Q</kbd><kbd>R</kbd>', zoom: '<kbd>Wheel</kbd>', jump: '<kbd>Space</kbd>', attack: '<kbd>Click</kbd>', dash: '<kbd>Shift</kbd>', interact: '<kbd>E</kbd>',
-    parry: '<kbd>R-Click</kbd>', map: '<kbd>M</kbd>', pause: '<kbd>Esc</kbd>', pack: '<kbd>Tab</kbd>', next: '', confirm: '<kbd>Enter</kbd>', skip: '<kbd>Esc</kbd>', skills: '<kbd>1</kbd>–<kbd>6</kbd>',
+    parry: '<kbd>R-Click</kbd>', ability: '<kbd>F</kbd>', pick: '<kbd>Tab</kbd>', map: '<kbd>M</kbd>', pause: '<kbd>Esc</kbd>', pack: '<kbd>Tab</kbd>', next: '', confirm: '<kbd>Enter</kbd>', skip: '<kbd>Esc</kbd>', skills: '<kbd>1</kbd>–<kbd>6</kbd>',
   };
   for (let i = 1; i <= 6; i++) KB['skill' + i] = `<kbd>${i}</kbd>`;
   B.g = (k) => (B.input.mode === 'pad' ? PAD : KB)[k] ?? k;
@@ -2354,6 +2412,18 @@ window.B = window.B || {};
       x.lineWidth = 2; x.beginPath(); x.arc(46, 66, 4, 0, Math.PI); x.arc(54, 66, 4, 0, Math.PI); x.stroke();
       x.fillStyle = '#ff5a8a'; x.lineWidth = 2.5; [[18, 16], [34, 22]].forEach(([px, py]) => { x.beginPath(); x.ellipse(px, py, 9, 6, 0.4, 0, 7); x.fill(); x.stroke(); });
     }
+    renderActive(G) {
+      const el = this.el.slots, r = G.roster[G.active];
+      el.className = 'active ' + (r ? 'r-' + r.def.rarity : 'locked');
+      el.innerHTML = r ? `<div class="ico"></div><div class="info">${B.badge(r.def)}<b>${r.def.name}</b><span class="skn">${r.def.skill.name} · ${r.def.skill.cost}◆</span></div><div class="key">${B.g('ability')}</div><div class="cd"></div><div class="cdt"></div>`
+        : `<div class="ico"></div><div class="info"><b>No buddy yet</b><span class="skn">Rescue a bento buddy to unlock a skill</span></div>`;
+      if (r) el.querySelector('.ico').appendChild(B.bentoIcon(r.def, 58));
+      const mini = document.createElement('div'); mini.className = 'mini';
+      for (let i = 0; i < 6; i++) { const b = G.roster[i], d = document.createElement('i'); d.className = (b ? 'r-' + b.def.rarity : 'empty') + (i === G.active ? ' on' : ''); if (b) d.appendChild(B.bentoIcon(b.def, 26)); mini.appendChild(d); }
+      el.appendChild(mini);
+      const hint = document.createElement('div'); hint.className = 'pickhint'; hint.innerHTML = B.gfill('{pick} quick pick' + (G.hand.length ? ` · ${G.hand.length} card${G.hand.length > 1 ? 's' : ''} in hand` : '')); el.appendChild(hint);
+    }
+    pulseActive() { const e = this.el.slots; e.classList.remove('fire'); void e.offsetWidth; e.classList.add('fire'); }
     buildSlots(G) {
       const s = this.el.slots; s.innerHTML = '';
       for (let i = 0; i < 6; i++) {
@@ -2417,8 +2487,12 @@ window.B = window.B || {};
       e.hp.style.width = (p.hp / p.maxHp) * 100 + '%'; e.hpTxt.textContent = Math.ceil(p.hp) + ' / ' + p.maxHp;
       let dp = ''; for (let i = 0; i < G.mods.dashCharges; i++) dp += `<i class="${i < p.dashCharges ? 'on' : ''}"></i>`; if (e.dash.innerHTML !== dp) e.dash.innerHTML = dp;
       const segs = e.umami.children; for (let i = 0; i < 5; i++) { const f = B.clamp(G.umami - i, 0, 1); segs[i].firstChild.style.width = f * 100 + '%'; segs[i].classList.toggle('full', f >= 1); }
-      // skill slots
-      G.roster.forEach((r, i) => { const d = e.slots.children[i]; if (!d) return; const cd = d.querySelector('.cd'); const k = r.cd > 0 ? r.cd / r.def.skill.cd : 0; cd.style.height = k * 100 + '%'; d.classList.toggle('ready', r.cd <= 0 && G.umami >= r.def.skill.cost); d.classList.toggle('poor', G.umami < r.def.skill.cost); });
+      // active buddy widget
+      const ar = G.roster[G.active], aw = e.slots;
+      if (ar) { const cd = aw.querySelector('.cd'); if (cd) cd.style.height = (ar.cd > 0 ? ar.cd / ar.def.skill.cd : 0) * 100 + '%';
+        aw.classList.toggle('ready', ar.cd <= 0 && G.umami >= ar.def.skill.cost); aw.classList.toggle('poor', G.umami < ar.def.skill.cost);
+        const ct = aw.querySelector('.cdt'); if (ct) ct.textContent = ar.cd > 0 ? Math.ceil(ar.cd) + 's' : ''; }
+      [...aw.querySelectorAll('.mini i')].forEach((el, i) => { const r = G.roster[i]; el.classList.toggle('cool', !!r && r.cd > 0); });
       // combo pips
       const ci = (p.state === 'attack' && p.atk === B.ATK[B.CHAIN[p.chain]]) || p.comboWin > 0 ? p.chain : -1; [...e.combo.children].forEach((c, i) => c.classList.toggle('on', i <= ci));
       e.moveName.textContent = (p.state === 'attack' || p.state === 'twirl' || p.state === 'dashAtk' || p.state === 'dive' || p.state === 'land') && p.atk ? p.atk.name : '';
@@ -2486,21 +2560,32 @@ window.B = window.B || {};
 
   // ---------------- speech bubbles ----------------
   class Bubble {
-    constructor(el) { this.el = el; this.txt = el.querySelector('.txt'); this.full = ''; this.t = 0; this.dur = 0; this.on = false; }
-    say(text, dur = 2.6, kind = '') {
-      this.full = text; this.t = 0; this.dur = dur; this.on = true; this.shown = -1;
-      this.el.className = 'bubble on ' + kind; this.txt.textContent = '';
+    constructor(el) { this.el = el; this.txt = el.querySelector('.txt'); this.full = ''; this.t = 0; this.dur = 0; this.on = false; this.wait = false; this.waiting = false; }
+    say(text, dur = 2.6, kind = '', who = 'Bento', wait = false) {
+      this.el.querySelector('.who').textContent = who; this.full = text; this.t = 0; this.dur = dur; this.on = true; this.shown = -1; this.wait = wait; this.waiting = false;
+      this.el.className = 'bubble on ' + kind + (wait ? ' waitable' : ''); this.txt.textContent = ''; B.activeBubble = this;
+      const bc = this.el.querySelector('.bcont'); if (bc) bc.innerHTML = 'Continue ' + B.g('confirm');
       if (kind === 'shout') B.audio.play('parry'); else B.audio.play('click');
     }
-    hide() { this.on = false; this.el.classList.remove('on'); }
+    typed() { return this.t * 42 >= this.full.length; }
+    next() { // Continue: finish the typing first, then dismiss
+      if (!this.on) return false;
+      if (!this.typed()) { this.t = this.full.length / 42 + 0.01; return true; }
+      this.hide(); B.audio.play('click'); return true;
+    }
+    hide() { this.on = false; this.waiting = false; this.el.classList.remove('on'); }
     update(dt, worldPos, camera, W, H) {
       if (!this.on) return;
       this.t += dt;
       const n = Math.min(this.full.length, Math.floor(this.t * 42) + 1);
       if (n !== this.shown) { this.shown = n; this.txt.textContent = this.full.slice(0, n); }
-      if (this.t > this.dur) { this.hide(); return; }
+      this.el.classList.toggle('done', this.typed());
+      if (this.t > this.dur) { if (this.wait) this.waiting = true; else { this.hide(); return; } }
       V.copy(worldPos).project(camera);
-      const x = B.clamp((V.x * 0.5 + 0.5) * W, 140, W - 140), y = B.clamp((-V.y * 0.5 + 0.5) * H, 120, H - 40);
+      const bw = this.el.offsetWidth || 300, bh = this.el.offsetHeight || 80, top = Math.max(12, H * 0.09 + 26), mx = 12;
+      let x = (V.x * 0.5 + 0.5) * W, y = (-V.y * 0.5 + 0.5) * H;
+      if (V.z > 1) { x = W / 2; y = H * 0.75; }
+      x = B.clamp(x, bw / 2 + mx, W - bw / 2 - mx); y = B.clamp(y, bh + top, H - H * 0.09 - 12);
       this.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
     }
   }
@@ -2637,14 +2722,14 @@ window.B = window.B || {};
     },
     shot(from, to, k, lookFrom, lookTo) { this.cam.position.lerpVectors(from, to, k); V2.lerpVectors(lookFrom, lookTo, k); this.cam.lookAt(V2); },
     update(rdt) {
-      const G = B.game, t = (this.t += rdt), p = this.p, d = this.den, cam = this.cam, v3 = (x, y, z) => new T.Vector3(x, y, z);
+      const G = B.game, t = (this.t += this.bubble.waiting ? 0 : rdt), p = this.p, d = this.den, cam = this.cam, v3 = (x, y, z) => new T.Vector3(x, y, z);
       if (cam.aspect !== G.W / G.H) { cam.aspect = G.W / G.H; cam.updateProjectionMatrix(); }
       this.fg.time = t;
       if (t > END) return this.finish();
       // fade in / out
       $('cineFade').style.opacity = t < 1.2 ? 1 - t / 1.2 : t > 27.6 ? (t - 27.6) / 0.9 : 0;
       // dialogue
-      while (this.li < LINES.length && t >= LINES[this.li][0]) { const L = LINES[this.li++]; this.bubble.say(L[2], L[1], L[3]); }
+      while (this.li < LINES.length && t >= LINES[this.li][0]) { const L = LINES[this.li++]; this.bubble.say(L[2], L[1], L[3], 'Bento', true); }
       let moving = false, lying = 0, eyes = null, custom = null;
       p.vel.set(0, 0, 0); p.onGround = true; p.state = 'move';
       // ---- Squish's performance ----
@@ -2735,9 +2820,9 @@ window.B = window.B || {};
   // ---------------- first steps in the forest ----------------
   const TIPS = [
     ['The Shades took your bento buddies', 'Follow the trail. Buddies wait at camps, villages, caves and forts along the way — each one guards a <b>Shade veil</b> that lifts when you rescue them.'],
-    ['Clear → Wake → Defend', 'Beat the Shades guarding a landmark, then press {interact} at the shrine and survive <b>3 waves</b>. Hold {interact} to light lanterns — they shoot embers at Shades and slow them down.'],
+    ['Clear → Wake → Defend', 'Shades can <b>only be hurt in light</b>. Hold {interact} to light lanterns — they also shoot embers and slow Shades. Clear a landmark, press {interact} at the shrine, and survive <b>3 waves</b>.'],
     ['Fight like a chopstick master', 'Mash {attack} for a 5-hit combo · {dash} dodge then {attack} dash-strike · {jump} then {attack} air twirl, {attack} again to dive · {parry} just before a Shade hits to parry. Shades take turns — watch for the red ring.'],
-    ['Grow your bento', 'Up to 6 buddies ride in your box, each with a skill ({skills}) and a passive. Extra buddies become cards in your hand — open the backpack ({pack}) to swap them in.'],
+    ['Grow your bento', 'Up to 6 buddies ride in your box — all their passives are always on. Press {pick} for a slow-motion quick pick to choose who’s active, then {ability} to use their skill. Extra buddies become cards in your hand.'],
   ];
   B.tutorial = {
     i: -1, t: 0, on: false,
@@ -2791,7 +2876,9 @@ window.B = window.B || {};
   B.fx.init(scene); B.input.bind(canvas);
   const hud = (G.hud = new B.HUD());
   G.sayB = new B.Bubble($('say'));
-  B.input.onMode = () => { B.applyGlyphs(); B.tutorial.refresh(); if (G.state === 'inventory') renderInventory(); };
+  $('say').querySelector('.bcont').onclick = () => B.activeBubble && B.activeBubble.next();
+  $('cine').addEventListener('click', (e) => { if (e.target.id !== 'btnSkip' && B.intro.active) B.intro.bubble.next(); });
+  B.input.onMode = () => { B.applyGlyphs(); B.tutorial.refresh(); hud.renderActive(G); if (G.state === 'pick') renderInventory(); };
   B.input.onPadConnect = () => { if (G.state === 'playing') hud.toast('Xbox controller connected'); };
 
   function resize() { const w = innerWidth, h = innerHeight; G.W = w; G.H = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -2806,20 +2893,21 @@ window.B = window.B || {};
   }
   function newRun(seed) {
     clearRun();
-    G.seed = seed; G.world = new B.World(scene, seed); G.mods = baseMods(); G.roster = []; G.hand = []; G.embers.forEach((e) => scene.remove(e.spr)); G.embers = []; G.zones = []; G.rageT = 0; G.umami = 1; G.kills = 0; G.time = 0; G.runTime = 0; G.flash = 0; G.hurtFlash = 0; G.spins = null; G.wasabi = null; G.hc = 0; G.hcT = 0; G.token = null; G.tokenCD = 0; G.counterT = 0;
+    G.seed = seed; G.world = new B.World(scene, seed); G.mods = baseMods(); G.roster = []; G.hand = []; G.active = 0; G.ts = 1; G.metFirst = false; G.immHints = 0; G.embers.forEach((e) => scene.remove(e.spr)); G.embers = []; G.zones = []; G.rageT = 0; G.umami = 1; G.kills = 0; G.time = 0; G.runTime = 0; G.flash = 0; G.hurtFlash = 0; G.spins = null; G.wasabi = null; G.hc = 0; G.hcT = 0; G.token = null; G.tokenCD = 0; G.counterT = 0;
     G.player = new B.Squish(scene); { const S = G.world.spawn, d = G.world.spawnDir; G.player.pos.set(S.x, G.world.heightAt(S.x, S.z), S.z); G.player.yaw = Math.atan2(d.x, d.z); }
-    const r = B.rng(seed * 13 + 1), defs = r.shuffle([...B.BENTO]).slice(0, G.world.landmarks.length);
+    const r = B.rng(seed * 13 + 1), defs = B.rollBuddies(r, G.world.landmarks.length);
     G.world.landmarks.forEach((L, i) => {
       L.creature = new B.Creature(defs[i], L, scene);
-      const n = Math.min(7, 3 + L.tier);
+      const n = L.order === 0 ? 1 : Math.min(7, 3 + L.tier);
       for (let k = 0; k < n; k++) {
-        const sp = L.guardSpots[k % L.guardSpots.length], kind = L.tier >= 3 && k === 0 ? 'brute' : r() < 0.4 ? 'wisp' : L.tier >= 2 && k === 1 ? 'snuffer' : 'shade';
-        const s = new B.Shade(G, kind, sp.x, sp.z, { role: 'guard', lm: L, anchor: new T.Vector3(L.x, 0, L.z), leash: L.R - 2, instant: true, aggro: 12, hpMul: 1 + L.tier * 0.06 });
+        const sp = L.guardSpots[k % L.guardSpots.length], kind = L.order === 0 ? 'shade' : L.tier >= 3 && k === 0 ? 'brute' : r() < 0.4 ? 'wisp' : L.tier >= 2 && k === 1 ? 'snuffer' : 'shade';
+        const s = new B.Shade(G, kind, sp.x, sp.z, { role: 'guard', lm: L, anchor: new T.Vector3(L.x, 0, L.z), leash: L.R - 2, instant: true, aggro: 12, dmgMul: 1 + L.tier * 0.07, hpMul: 1 + L.tier * 0.16 });
         G.shades.push(s); L.guards.push(s);
       }
     });
-    for (let k = 0; k < 7; k++) spawnRoamer(true);
-    hud.buildSlots(G); hud.buildMap(G.world); hud.renderPack(G);
+    G.roamOn = false;
+    hud.renderActive(G); hud.buildMap(G.world); hud.renderPack(G);
+    G.world.landmarks.forEach((L) => { if (L.shrineGlow) L.shrineGlow.material.color.setHex(B.RARITY[L.creature.def.rarity].glow); });
     G.roamT = 15;
   }
   function spawnRoamer(init) {
@@ -2828,7 +2916,7 @@ window.B = window.B || {};
       const path = w.paths[Math.floor(Math.random() * w.paths.length)], q = path.pts[Math.floor(Math.random() * path.pts.length)];
       const d = Math.hypot(q.x - P.x, q.z - P.z); if (d < (init ? 30 : 45) || Math.hypot(q.x - w.spawn.x, q.z - w.spawn.z) < 24) continue;
       if (w.landmarks.some((L) => Math.hypot(L.x - q.x, L.z - q.z) < L.R + 6)) continue;
-      G.shades.push(new B.Shade(G, Math.random() < 0.6 ? 'wisp' : 'shade', q.x, q.z, { role: 'roam', anchor: new T.Vector3(q.x, 0, q.z), leash: 14, instant: init, aggro: 10 })); return;
+      G.shades.push(new B.Shade(G, Math.random() < 0.6 ? 'wisp' : 'shade', q.x, q.z, { role: 'roam', anchor: new T.Vector3(q.x, 0, q.z), leash: 14, instant: init, aggro: 10, hpMul: 1 + rescued() * 0.15, dmgMul: 1 + rescued() * 0.06 })); return;
     }
   }
 
@@ -2865,6 +2953,16 @@ window.B = window.B || {};
   G.onShadeKilled = (s) => {
     G.kills++; addUmami(0.3 * G.mods.umami);
     const L = s.lm;
+    if (s.role === 'guard' && L && L.state === 'guarded' && L.guards.every((g) => !g.alive) && L.order === 0) {
+      L.state = 'cleared'; L.autoWake = true; L.shrineGlow.material.opacity = 0.6;
+      setTimeout(() => startTalkCS(L, [
+        ['buddy', 'You did it, Bento! See? In the light, they’re no match for you!'],
+        ['buddy', 'More Shades are coming for me. Light the rest of the lanterns around my shrine…'],
+        ['buddy', '…and I’ll wake up the moment they’re all burning. Then we hold them off together!'],
+        ['bento', 'Got it — lanterns first!'],
+      ], () => hud.banner('Light every lantern', `Hold ${B.g('interact')} at each lantern around the shrine`, 3.5, true)), 900);
+      return;
+    }
     if (s.role === 'guard' && L && L.state === 'guarded' && L.guards.every((g) => !g.alive)) {
       L.state = 'cleared'; L.creature.state = 'awake'; B.audio.play('wake'); L.shrineGlow.material.opacity = 0.6;
       hud.banner(L.name + ' cleared!', `${L.creature.def.name} the ${L.creature.def.kind} woke up — go to the shrine to defend it.`);
@@ -2944,28 +3042,128 @@ window.B = window.B || {};
     G.tweens.push((dt) => { t += dt; if (t < 1.4 || G.state !== 'playing' || G.player.state === 'dead') return false; startRecruitCS(c); return true; });
   };
 
+  // ---------- first meeting: the buddy explains the Shade King & the light rule ----------
+  function startMeetCS(L) {
+    const p = G.player, c = L.creature; G.metFirst = true; p.iframes = 0; p.shield = 0;
+    p.state = 'move'; p.vel.set(0, 0, 0); p.vy = 0; p.onGround = true; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z);
+    const base = c.base.clone(), dir = new T.Vector3(p.pos.x - base.x, 0, p.pos.z - base.z).normalize(), n = new T.Vector3(-dir.z, 0, dir.x);
+    const stand = base.clone().addScaledVector(dir, 2.5); stand.y = G.world.heightAt(stand.x, stand.z);
+    L.guards.forEach((s) => (s.root.visible = false));
+    const mid = stand.clone().lerp(base, 0.5);
+    G.cs = { type: 'meet', L, c, t: 0, li: 0, from: p.pos.clone(), stand, base, dir, n, cam: mid.clone().addScaledVector(n, 4.6).setY(mid.y + 2.2), look: mid.clone().setY(mid.y + 1.0) };
+    c.cs = true; c.state = 'sleep'; setState('cutscene'); $('csBars').classList.add('on');
+  }
+  function updateMeetCS(dt) {
+    const S = G.cs, p = G.player, c = S.c, L = S.L, name = c.def.name; if (!G.sayB.waiting) S.t += dt; const t = S.t;
+    const LINES = [
+      [1.5, 'buddy', 'Bento?! Is that really you?!', 2.2],
+      [3.8, 'bento', name + '! I found you! What happened?!', 2.4],
+      [6.3, 'buddy', 'The Shades snatched us for our umami… they want our power to summon the Shade King!', 3.7],
+      [10.1, 'bento', 'The… Shade King?!', 1.6, 'shout'],
+      [11.8, 'buddy', 'Listen! Shades can only be hurt in the light. Light the lanterns and fight them in the glow!', 4.2],
+      [16.1, 'buddy', 'Here — I’ll light one for you!', 1.7],
+      [19.4, 'bento', 'Hmph! Leave this one to me!', 1.8],
+    ];
+    while (S.li < LINES.length && t >= LINES[S.li][0]) { const l = LINES[S.li++]; S.who = l[1]; G.sayB.say(l[2], l[3], l[4] || '', l[1] === 'bento' ? 'Bento' : name, true); }
+    const head = S.who === 'buddy' ? c.base.clone().setY(c.base.y + 1.5) : p.pos.clone().setY(p.pos.y + 2.35);
+    G.sayB.update(dt, head, camera, G.W, G.H);
+    // Bento walks up, then faces her friend
+    const wk = B.smooth(B.clamp(t / 1.4, 0, 1)); let moving = wk > 0 && wk < 1;
+    p.pos.lerpVectors(S.from, S.stand, wk); p.pos.y = G.world.heightAt(p.pos.x, p.pos.z);
+    const faceBuddy = Math.atan2(S.base.x - p.pos.x, S.base.z - p.pos.z);
+    if (t < 17.9 || t > 22.4) p.yaw = moving ? Math.atan2(S.stand.x - S.from.x, S.stand.z - S.from.z) : B.dampAngle(p.yaw, faceBuddy, 8, dt);
+    if (moving) p.vel.set(Math.sin(p.yaw) * 3, 0, Math.cos(p.yaw) * 3); else p.vel.set(0, 0, 0);
+    if (t > 1.2 && c.state === 'sleep') { c.state = 'awake'; B.audio.play('wake'); }
+    c.update(dt, p.pos);
+    // the buddy lights a lantern
+    if (t > 17.0 && !S.lit) { S.lit = true; const tc = L.torches.slice().sort((a, b) => a.pos.distanceTo(p.pos) - b.pos.distanceTo(p.pos))[0]; if (tc) { tc.setLit(true); S.lantern = tc; B.fx.burst(c.base.clone().setY(c.base.y + 0.8), B.RARITY[c.def.rarity].glow, 20, 4, 0.3, 0.6); } }
+    // a Shade rises
+    if (t > 17.9 && !S.shade) {
+      const sh = L.guards.find((s) => s.alive); if (sh) { const at = S.stand.clone().addScaledVector(S.n, 4).addScaledVector(S.dir, 1.5); sh.pos.set(at.x, G.world.heightAt(at.x, at.z), at.z); sh.yaw = Math.atan2(S.stand.x - at.x, S.stand.z - at.z); sh.root.visible = true; sh.root.position.copy(sh.pos); sh.root.rotation.y = sh.yaw; B.fx.smoke(sh.pos.clone().setY(sh.pos.y + 0.5), 24, 0x24143a, 1.3, 1.5, 0.75); B.audio.play('shadeHiss'); S.shade = sh; }
+      else S.shade = true;
+    }
+    if (S.shade && S.shade.root) { S.shade.animate(dt, G.time); if (t > 17.9 && t < 22.4) p.yaw = B.dampAngle(p.yaw, Math.atan2(S.shade.pos.x - p.pos.x, S.shade.pos.z - p.pos.z), 6, dt); }
+    p.state = 'move'; p.animate(dt, G, moving);
+    const arm = (i, x, y, z) => p.arms[i].sh.rotation.set(x, y, z);
+    if (t > 3.8 && t < 6.2) arm(1, -2.4, 0, -0.4 + Math.sin(t * 14) * 0.3); // waving hello
+    if (t > 10.1 && t < 11.7) { arm(0, -2.3, 0, 1.0); arm(1, -2.3, 0, -1.0); p.eyes.forEach((e) => e.scale.set(1.35, 1.35, 1)); }
+    if (t > 19.6 && t < 20.8) { // chopstick twirl
+      const k = (t - 19.6) / 1.2; arm(0, -1.5, -1.4, 0); arm(1, -1.5, 1.4, 0); p.arms.forEach((a, i) => (a.stick.rotation.z = k * Math.PI * 6 * (i ? -1 : 1))); p.rig.rotation.y = Math.sin(k * Math.PI) * 0.6;
+      if (!S.tw) { S.tw = 1; B.audio.play('swishBig'); }
+    } else if (t >= 20.8 && t < 22.6) { // cute fighting stance
+      p.arms.forEach((a) => (a.stick.rotation.z = 0)); arm(0, -1.55, -0.3, 0); arm(1, -2.6, 0.75, -0.45); p.rig.rotation.z = -0.1; p.rig.scale.y *= 0.94; p.head.rotation.z = 0.18;
+      p.eyes[1].scale.y = 0.12; p.arms.forEach((a) => (a.tip.material.opacity = 0.9));
+      if (!S.pose) { S.pose = 1; p.sq.v -= 8; B.audio.play('recruit'); $('speed').classList.add('on'); $('cineFlash').classList.remove('go'); void $('cineFlash').offsetWidth; $('cineFlash').classList.add('go'); $('cine').classList.add('flashonly'); B.fx.burst(p.pos.clone().setY(p.pos.y + 1.2), 0xff9ac0, 24, 4, 0.3, 0.6); }
+      if (Math.random() < dt * 20) B.fx.mote(p.pos.clone().add(new T.Vector3((Math.random() - 0.5) * 2, 0.5 + Math.random() * 1.6, (Math.random() - 0.5) * 2)), Math.random() < 0.5 ? 0xffe070 : 0xff9ac0, 0.3, 0.6, 0.6);
+    }
+    // camera: two-shot → speaker over-shoulders → the Shade → hero stance
+    let cam, look;
+    const speaker = S.who === 'buddy';
+    if (t < 1.5) { const mid = S.stand.clone().lerp(S.base, 0.5); cam = mid.clone().addScaledVector(S.n, 4.6).setY(mid.y + 2.2); look = mid.clone().setY(mid.y + 1); }
+    else if (t < 17.9) {
+      if (speaker) { cam = S.stand.clone().addScaledVector(S.dir, 2.6).addScaledVector(S.n, 1.1).setY(S.stand.y + 2.0); look = S.base.clone().setY(S.base.y + 0.9); }
+      else { cam = S.base.clone().addScaledVector(S.dir, -0.6).addScaledVector(S.n, -2.7).setY(S.stand.y + 2.5); look = p.pos.clone().setY(p.pos.y + 1.2); }
+      if (t > 16.5 && S.lantern) { look = S.lantern.pos.clone().setY(S.lantern.pos.y + 1.6); cam = p.pos.clone().addScaledVector(S.dir, 3).setY(p.pos.y + 3); }
+    } else if (t < 19.4 && S.shade && S.shade.pos) { cam = p.pos.clone().addScaledVector(S.n, -2.5).addScaledVector(S.dir, 1.6).setY(p.pos.y + 1.9); look = S.shade.pos.clone().setY(S.shade.pos.y + 1.4); }
+    else { const f = p.forward(new T.Vector3()); cam = p.pos.clone().addScaledVector(f, 3.1).add(new T.Vector3(f.z * 0.8, 0.9, -f.x * 0.8)); look = p.pos.clone().setY(p.pos.y + 1.15); }
+    S.cam.lerp(cam, 1 - Math.exp(-5 * dt)); S.look.lerp(look, 1 - Math.exp(-7 * dt));
+    if (t > 22.6) endMeetCS();
+  }
+  function endMeetCS() {
+    const S = G.cs, p = G.player, L = S.L; G.cs = null;
+    $('speed').classList.remove('on'); $('csBars').classList.remove('on'); $('cine').classList.remove('flashonly');
+    p.arms.forEach((a) => (a.stick.rotation.z = 0)); S.c.cs = false; S.c.state = 'defend';
+    L.guards.forEach((s) => { if (!s.root.visible) { s.root.visible = true; B.fx.smoke(s.pos.clone().setY(s.pos.y + 0.5), 10, 0x24143a, 1.1, 1.2, 0.6); } });
+    G.cam.pos.copy(camera.position); G.cam.look.copy(p.pos).setY(p.pos.y + 1); G.cam.yaw = p.yaw + Math.PI; G.cam.zoom = 0.42;
+    setState('playing'); G.sayB.hide();
+    hud.banner('Fight in the light!', `Shades only take damage near lit lanterns. Hold ${B.g('interact')} to light more — then lure them in.`, 4.5, true);
+  }
+
+  // ---------- short talk scene with a buddy (every line waits for Continue) ----------
+  function startTalkCS(L, lines, onEnd) {
+    if (G.state !== 'playing') { setTimeout(() => startTalkCS(L, lines, onEnd), 500); return; }
+    const p = G.player, c = L.creature; p.state = 'move'; p.vel.set(0, 0, 0); p.iframes = 0; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); p.vy = 0; p.onGround = true;
+    const base = c.base.clone(), mid = p.pos.clone().lerp(base, 0.5), d = new T.Vector3(base.x - p.pos.x, 0, base.z - p.pos.z).normalize(), n = new T.Vector3(-d.z, 0, d.x);
+    G.cs = { type: 'talk', L, c, lines, li: 0, onEnd, cam: mid.clone().addScaledVector(n, Math.max(4.5, p.pos.distanceTo(base) * 0.7)).setY(mid.y + 2.3), look: mid.clone().setY(mid.y + 1.1) };
+    c.cs = true; setState('cutscene'); $('csBars').classList.add('on');
+  }
+  function updateTalkCS(dt) {
+    const S = G.cs, p = G.player, c = S.c;
+    if (!G.sayB.on) {
+      if (S.li >= S.lines.length) { G.cs = null; c.cs = false; $('csBars').classList.remove('on'); setState('playing'); S.onEnd && S.onEnd(); return; }
+      const l = S.lines[S.li++]; S.who = l[0]; G.sayB.say(l[1], 0.4, l[2] || '', l[0] === 'bento' ? 'Bento' : c.def.name, true);
+    }
+    p.yaw = B.dampAngle(p.yaw, Math.atan2(c.base.x - p.pos.x, c.base.z - p.pos.z), 8, dt); p.vel.set(0, 0, 0); p.state = 'move'; p.animate(dt, G, false);
+    if (S.who === 'bento') p.arms[1].sh.rotation.set(-1.9, 0, -0.4 + Math.sin(G.time * 10) * 0.2);
+    c.update(dt, p.pos);
+    G.sayB.update(dt, S.who === 'buddy' ? c.base.clone().setY(c.base.y + 1.5) : p.pos.clone().setY(p.pos.y + 2.35), camera, G.W, G.H);
+  }
+
   // ---------- bento buddy rescue cutscene ----------
   function startRecruitCS(c) {
     const p = G.player; p.state = 'move'; p.vel.set(0, 0, 0); p.vy = 0; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); p.onGround = true; p.iframes = 0; p.shield = 0;
+    { const L = c.lm, dx = p.pos.x - L.x, dz = p.pos.z - L.z; if (Math.hypot(dx, dz) < 4.5) { const d = Math.hypot(dx, dz) || 1; p.pos.x = L.x + dx / d * 4.5; p.pos.z = L.z + dz / d * 4.5; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); } p.yaw = Math.atan2(p.pos.x - L.x, p.pos.z - L.z); }
     const f = p.forward(new T.Vector3()), slot = p.slots.find((s) => !s.def);
     const cam = p.pos.clone().addScaledVector(f, 3.7).add(new T.Vector3(f.z * 0.7, 1.75, -f.x * 0.7));
-    G.cs = { L: c.lm, c, t: 0, phase: 'come', from: c.g.position.clone(), yaw0: p.yaw, f, cam, look: p.pos.clone().setY(p.pos.y + 1.05), slot, slotScale: slot ? slot.g.getWorldScale(new T.Vector3()).x : 0.4 };
+    G.cs = { type: 'recruit', L: c.lm, c, t: 0, phase: 'come', from: c.g.position.clone(), yaw0: p.yaw, f, cam, look: p.pos.clone().setY(p.pos.y + 1.05), slot, slotScale: slot ? slot.g.getWorldScale(new T.Vector3()).x : 0.4 };
     c.cs = true; c.state = 'held'; p.arms.forEach((a) => (a.stick.visible = false));
     setState('cutscene'); $('csBars').classList.add('on');
   }
   function showBuddyCard(def) {
     const n = Math.min(G.roster.length + 1, BOX), el = $('buddyCard');
     el.querySelector('.ic').innerHTML = ''; el.querySelector('.ic').appendChild(B.bentoIcon(def, 96));
-    el.querySelector('h3').textContent = def.name; el.querySelector('.kind').textContent = 'the ' + def.kind;
-    el.querySelector('.sk').innerHTML = `<b>${def.skill.name}</b> <span class="cost">${def.skill.cost} Umami</span> ${B.g('skill' + n)}<br>${def.skill.desc}`;
+    el.querySelector('h3').textContent = def.name; el.querySelector('.kind').innerHTML = B.badge(def) + ' the ' + def.kind; el.className = 'panel on r-' + def.rarity;
+    el.querySelector('.sk').innerHTML = `<b>${def.skill.name}</b> <span class="cost">${def.skill.cost} Umami · ${def.skill.cd}s</span><br>${def.skill.desc}`;
     el.querySelector('.pv').innerHTML = `<b>Passive · ${def.passive.name}</b><br>${def.passive.desc}`;
     el.querySelector('.note').innerHTML = G.roster.length >= BOX ? `Your box is full — this card goes to your <b>hand</b>. Swap buddies anytime in the backpack (${B.g('pack')}).` : '';
     el.querySelector('.cont').innerHTML = 'Continue ' + B.g('confirm');
-    el.classList.add('on');
+    
   }
   function continueCS() {
     const S = G.cs; if (!S || S.phase !== 'present') return;
-    $('buddyCard').classList.remove('on'); S.phase = 'toss'; S.t = 0; B.audio.play('swishBig'); G.player.sq.v += 8;
+    $('buddyCard').className = 'panel';
+    if (S.L && S.L.order === 0 && !S.explained) { S.explained = true; S.phase = 'explain'; S.li = 0; S.t = 0; return; }
+    S.phase = 'toss'; S.t = 0; B.audio.play('swishBig'); G.player.sq.v += 8;
   }
   $('buddyCard').querySelector('.cont').onclick = continueCS;
   function endCS() {
@@ -2994,6 +3192,20 @@ window.B = window.B || {};
       S.look.lerp(p.pos.clone().addScaledVector(f, 0.5).setY(p.pos.y + 1.45), 0.08); S.cam.lerp(p.pos.clone().addScaledVector(f, 3.1).add(new T.Vector3(f.z * 0.65, 1.35, -f.x * 0.65)), 0.05);
       if (t > 0.55 && !S.card) { S.card = true; showBuddyCard(c.def); B.audio.play('recruit'); B.fx.burst(up, 0xffe080, 18, 3, 0.3, 0.7); }
       if (S.card && t > 0.9 && (I.mouse.lp || I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.padHit(0) || I.padHit(2))) continueCS();
+    } else if (S.phase === 'explain') {
+      c.g.position.lerp(up, 0.2); c.g.rotation.y = S.yaw0 + Math.sin(t * 2) * 0.2; arms = 'up';
+      const pk = B.input.mode === 'pad' ? 'the right stick (click)' : 'Tab', ab = B.input.mode === 'pad' ? 'LB' : 'F';
+      const L2 = [
+        ['buddy', 'Thank you, Bento! Now — let me tell you how we bento buddies help.'],
+        ['buddy', 'Every buddy riding in your bento box gives you their passive power. They’re always on!'],
+        ['buddy', `Press ${pk} to slow time and quick-pick which of us is active, then ${ab} to use our special skill.`],
+        ['buddy', 'Your box holds six of us — extra buddies wait in your hand as cards you can swap in anytime.'],
+        ['buddy', 'The more of us you rescue, the stronger you’ll get. Find the others… and stop the Shade King!'],
+        ['bento', 'Leave it to me! Hop in, buddy!'],
+      ];
+      if (!G.sayB.on) { if (S.li >= L2.length) { S.phase = 'toss'; S.t = 0; B.audio.play('jump'); p.sq.v += 8; } else { const l = L2[S.li++]; S.who = l[0]; G.sayB.say(l[1], 0.4, '', l[0] === 'bento' ? 'Bento' : c.def.name, true); } }
+      G.sayB.update(dt, S.who === 'buddy' ? c.g.position.clone().setY(c.g.position.y + 0.7) : p.pos.clone().setY(p.pos.y + 2.3), camera, G.W, G.H);
+      if (S.who === 'bento') { arms = 'hold'; }
     } else if (S.phase === 'toss') {
       p.yaw = S.yaw0 + Math.PI * B.smooth(B.clamp((t - 0.15) / 0.45, 0, 1));
       const top = up.clone(); top.y += 3;
@@ -3035,8 +3247,8 @@ window.B = window.B || {};
     const p = G.player;
     if (G.roster.length < BOX) {
       p.addToPack(def); G.roster.push({ def, cd: 0 }); recomputeMods();
-      hud.fillSlot(G.roster.length - 1, def);
-      hud.banner(def.name + ' joined Bento’s Box!', `Skill ${B.g('skill' + G.roster.length)} ${def.skill.name} · Passive: ${def.passive.desc}`, 3.6, true);
+      hud.renderActive(G);
+      hud.banner(def.name + ' joined Bento’s Box!', `${B.badge(def)} Skill: ${def.skill.name} · Passive: ${def.passive.desc}`, 3.6, true);
     } else {
       G.hand.push({ def });
       hud.banner(def.name + '’s card added to your hand', `Your box is full — swap buddies anytime in the backpack (${B.g('pack')})`, 4, true);
@@ -3044,72 +3256,75 @@ window.B = window.B || {};
     hud.renderPack(G);
     B.audio.play('recruit'); B.fx.burst(V.copy(p.pos).setY(p.pos.y + 1.5), 0xffe080, 30, 6, 0.35, 0.8); B.fx.ring(p.pos, 0xffe080, 5, 0.5);
     addUmami(2); p.dashCharges = G.mods.dashCharges;
+    if (!G.roamOn) { G.roamOn = true; G.roamT = 6; for (let k = 0; k < 4; k++) spawnRoamer(false); }
     if (L && G.world.liftVeil(L)) setTimeout(() => G.state === 'playing' && hud.toast('The Shade veil lifts — the trail continues!', 3.5), 3800);
     if (rescued() >= G.world.landmarks.length) setTimeout(() => endRun(true), 3500);
   }
-  function castSkill(i) {
-    const r = G.roster[i]; if (!r) return;
-    if (r.cd > 0) { hud.toast(r.def.skill.name + ' is recharging'); return; }
+  function castSkill(i = G.active) {
+    const r = G.roster[i]; if (!r) { hud.toast('Rescue a bento buddy to unlock a skill'); return; }
+    if (r.cd > 0) { hud.toast(r.def.skill.name + ' is recharging — quick-pick another buddy (' + B.g('pick') + ')', 2.5); return; }
     if (G.umami < r.def.skill.cost) { hud.toast(`Need ${r.def.skill.cost} Umami — land hits and parries to fill it`); return; }
     if (G.player.state === 'dead') return;
     G.umami -= r.def.skill.cost; r.cd = r.def.skill.cd; B.castSkill(G, r.def);
-    const sl = G.player.slots.find((s) => s.def === r.def); if (sl) sl.jump = 0.8;
-    hud.el.slots.children[i].classList.add('fire'); setTimeout(() => hud.el.slots.children[i] && hud.el.slots.children[i].classList.remove('fire'), 400);
+    const sl = G.player.slots[i]; if (sl) sl.jump = 0.8; hud.pulseActive();
   }
+  G.onImmune = () => { if (G.immHints < 3 && !G.immHintT) { G.immHints++; G.immHintT = 4; hud.toast('Shades can only be hurt in the light — light a lantern or lure them into a glow!', 3.5); } };
 
   // ---------- backpack inventory: box (6) + hand of spare cards ----------
   const INV = { box: 0, hand: 0 };
-  function openInventory() { if (G.state !== 'playing' || G.player.state === 'dead') return; G.cam.zoom = 0; INV.hand = B.clamp(INV.hand, 0, Math.max(0, G.hand.length - 1)); setState('inventory'); renderInventory(); B.audio.play('click'); }
-  function closeInventory() { G.cam.zoom = 0.42; setState('playing'); B.audio.play('click'); }
+  function openInventory() { if (G.state !== 'playing' || G.player.state === 'dead') return; G.cam.zoom = 0; INV.box = G.active; INV.hand = B.clamp(INV.hand, 0, Math.max(0, G.hand.length - 1)); setState('pick'); renderInventory(); B.audio.play('click'); }
+  function closeInventory() { G.cam.zoom = 0.42; setState('playing'); B.audio.play('swish'); }
   function swapCard() {
     const h = G.hand[INV.hand], b = G.roster[INV.box]; if (!h) return;
-    if (!b) { G.hand.splice(INV.hand, 1); G.player.addToPack(h.def); G.roster.push({ def: h.def, cd: 0 }); hud.fillSlot(G.roster.length - 1, h.def); }
-    else { G.roster[INV.box] = { def: h.def, cd: 0 }; G.hand[INV.hand] = { def: b.def }; G.player.setSlot(INV.box, h.def); hud.fillSlot(INV.box, h.def); }
+    if (!b) { G.hand.splice(INV.hand, 1); G.player.addToPack(h.def); G.roster.push({ def: h.def, cd: 0 }); hud.renderActive(G); }
+    else { G.roster[INV.box] = { def: h.def, cd: 0 }; G.hand[INV.hand] = { def: b.def }; G.player.setSlot(INV.box, h.def); hud.renderActive(G); }
     recomputeMods(); hud.renderPack(G); renderInventory(); B.audio.play('recruit'); B.input.rumble(0.3, 0.3, 90);
   }
   function inventoryInput(I) {
-    if (I.hit('Escape') || I.hit('Tab') || I.padHit(1) || I.wheel > 0) return closeInventory();
+    if (I.hit('Escape') || I.hit('Tab') || I.padHit(1) || I.padHit(11) || I.wheel > 0) return closeInventory();
     const nh = G.hand.length;
     if (nh && (I.hit('ArrowRight') || I.hit('KeyD') || I.padHit(15) || I.hit('KeyE') && false)) { INV.hand = (INV.hand + 1) % nh; renderInventory(); B.audio.play('click'); }
     if (nh && (I.hit('ArrowLeft') || I.hit('KeyA') || I.padHit(14))) { INV.hand = (INV.hand - 1 + nh) % nh; renderInventory(); B.audio.play('click'); }
-    if (I.hit('ArrowDown') || I.hit('KeyS') || I.padHit(13)) { INV.box = (INV.box + 1) % BOX; renderInventory(); B.audio.play('click'); }
-    if (I.hit('ArrowUp') || I.hit('KeyW') || I.padHit(12)) { INV.box = (INV.box - 1 + BOX) % BOX; renderInventory(); B.audio.play('click'); }
-    if (I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.padHit(0)) swapCard();
+    const nb = Math.max(1, G.roster.length), pickBox = (d) => { INV.box = (INV.box + d + nb) % nb; if (G.roster[INV.box]) G.active = INV.box; hud.renderActive(G); renderInventory(); B.audio.play('click'); };
+    if (I.hit('ArrowDown') || I.hit('KeyS') || I.padHit(13)) pickBox(1);
+    if (I.hit('ArrowUp') || I.hit('KeyW') || I.padHit(12)) pickBox(-1);
+    for (let i = 0; i < 6; i++) if (I.hit('Digit' + (i + 1)) && G.roster[i]) { INV.box = i - 1; pickBox(1); }
+    if (I.hit('Enter') || I.hit('KeyE') || I.padHit(0)) swapCard();
     // stick navigation with a little repeat delay
     const P = I.pad; INV.stT = (INV.stT || 0) - 1 / 60;
     if (INV.stT <= 0 && (Math.abs(P.lx) > 0.6 || Math.abs(P.ly) > 0.6)) { INV.stT = 0.25;
-      if (Math.abs(P.lx) > Math.abs(P.ly)) { if (nh) INV.hand = (INV.hand + (P.lx > 0 ? 1 : nh - 1)) % nh; } else INV.box = (INV.box + (P.ly > 0 ? 1 : BOX - 1)) % BOX; renderInventory(); B.audio.play('click'); }
+      if (Math.abs(P.lx) > Math.abs(P.ly)) { if (nh) { INV.hand = (INV.hand + (P.lx > 0 ? 1 : nh - 1)) % nh; renderInventory(); B.audio.play('click'); } } else pickBox(P.ly > 0 ? 1 : -1); }
     if (I.mouse.dx) {} 
   }
-  const cardHTML = (def, key) => `<div class="ic" data-icon="${def.id}"></div><h4>${def.name}</h4><div class="kind">the ${def.kind}</div>
+  const cardHTML = (def, key) => `<div class="ic" data-icon="${def.id}"></div>${B.badge(def)}<h4>${def.name}</h4><div class="kind">the ${def.kind}</div>
     <div class="sk"><b>${def.skill.name}</b> <span class="cost">${def.skill.cost} Umami · ${def.skill.cd}s</span>${key ? ' ' + key : ''}<br>${def.skill.desc}</div>
     <div class="pv"><b>Passive · ${def.passive.name}</b><br>${def.passive.desc}</div>`;
   function paintIcons(root, size) { root.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = ''; el.appendChild(B.bentoIcon(B.bentoById(el.dataset.icon), size)); }); }
   function renderInventory() {
     const box = $('invBox'), hand = $('invHand'), nh = G.hand.length;
-    box.innerHTML = Array.from({ length: BOX }, (_, i) => { const r = G.roster[i]; return `<button class="bslot ${i === INV.box ? 'sel' : ''}" data-i="${i}">${B.g('skill' + (i + 1))}${r ? `<span data-icon="${r.def.id}"></span><b>${r.def.name}</b><em>${r.def.skill.name}</em>` : '<b class="empty">Empty</b>'}</button>`; }).join('');
-    const sel = G.roster[INV.box]; $('invSel').innerHTML = sel ? cardHTML(sel.def, B.g('skill' + (INV.box + 1))) : '<p class="hint">Empty slot</p>';
+    box.innerHTML = Array.from({ length: BOX }, (_, i) => { const r = G.roster[i]; return `<button class="bslot r-${G.roster[i] ? G.roster[i].def.rarity : ''} ${i === INV.box ? 'sel' : ''}" data-i="${i}">${r ? `<span data-icon="${r.def.id}"></span><b>${r.def.name}${i === G.active ? ' <i class="act">ACTIVE</i>' : ''}</b><em>${B.RARITY[r.def.rarity].gem} ${r.def.skill.name}${r.cd > 0 ? ' · ' + Math.ceil(r.cd) + 's' : ''}</em>` : '<b class="empty">Empty</b>'}</button>`; }).join('');
+    const sel = G.roster[INV.box]; $('invSel').innerHTML = sel ? cardHTML(sel.def, '') : '<p class="hint">Empty slot</p>';
     if (!nh) hand.innerHTML = '<p class="hint">No spare cards yet. When your box is full, newly rescued buddies wait here as cards.</p>';
     else {
       const order = []; for (let k = Math.min(nh, 4) - 1; k >= 0; k--) order.push((INV.hand + k) % nh);
-      hand.innerHTML = `<div class="stack">${order.map((idx, k) => { const depth = order.length - 1 - k; return `<div class="hcard panel ${depth ? 'back' : 'front'}" style="--d:${depth}" data-h="${idx}">${depth ? `<div class="ic" data-icon="${G.hand[idx].def.id}"></div><h4>${G.hand[idx].def.name}</h4>` : cardHTML(G.hand[idx].def, '')}</div>`; }).join('')}</div>
+      hand.innerHTML = `<div class="stack">${order.map((idx, k) => { const depth = order.length - 1 - k; return `<div class="hcard panel ${depth ? 'back' : 'front'}" style="--d:${depth}" data-h="${idx}">${depth ? `<div class="ic" data-icon="${G.hand[idx].def.id}"></div>${B.badge(G.hand[idx].def)}<h4>${G.hand[idx].def.name}</h4>` : cardHTML(G.hand[idx].def, '')}</div>`; }).join('')}</div>
         <div class="nav"><button id="hPrev">‹</button><span>${INV.hand + 1} / ${nh}</span><button id="hNext">›</button></div>
         <button class="go" id="hSwap">${sel ? `Swap into slot ${INV.box + 1}` : 'Add to box'} ${B.g('confirm')}</button>`;
       $('hPrev').onclick = () => { INV.hand = (INV.hand - 1 + nh) % nh; renderInventory(); }; $('hNext').onclick = () => { INV.hand = (INV.hand + 1) % nh; renderInventory(); };
       $('hSwap').onclick = swapCard;
       hand.querySelectorAll('.hcard.back').forEach((el) => (el.onclick = () => { INV.hand = +el.dataset.h; renderInventory(); }));
     }
-    box.querySelectorAll('.bslot').forEach((el) => (el.onclick = () => { INV.box = +el.dataset.i; renderInventory(); }));
+    box.querySelectorAll('.bslot').forEach((el) => (el.onclick = () => { INV.box = +el.dataset.i; if (G.roster[INV.box]) G.active = INV.box; hud.renderActive(G); renderInventory(); B.audio.play('click'); }));
     paintIcons($('inv'), 44); $('invSel').querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = ''; el.appendChild(B.bentoIcon(B.bentoById(el.dataset.icon), 72)); });
     hand.querySelectorAll('.front [data-icon]').forEach((el) => { el.innerHTML = ''; el.appendChild(B.bentoIcon(B.bentoById(el.dataset.icon), 84)); });
-    $('invTitle').innerHTML = B.gfill('Bento’s Box · <small>{zoom} or {pause} to close</small>');
+    $('invTitle').innerHTML = B.gfill('Quick Pick <small>· time slowed · {pick} or {zoom} to resume</small>');
   }
   $('invClose').onclick = closeInventory;
 
   // ---------- screens ----------
   function show(id, on) { $(id).classList.toggle('on', on); }
   function setState(s) {
-    G.state = s; if (s !== 'playing') { B.tutorial.close(); G.sayB.hide(); } show('title', s === 'title'); show('pause', s === 'paused'); show('end', s === 'over' || s === 'won'); $('inv').classList.toggle('on', s === 'inventory'); document.body.classList.toggle('playing', s === 'playing'); document.body.classList.toggle('cs', s === 'cutscene'); document.body.classList.toggle('invmode', s === 'inventory');
+    G.state = s; if (s !== 'playing') { B.tutorial.close(); G.sayB.hide(); } show('title', s === 'title'); show('pause', s === 'paused'); show('end', s === 'over' || s === 'won'); $('inv').classList.toggle('on', s === 'pick'); document.body.classList.toggle('playing', s === 'playing'); document.body.classList.toggle('cs', s === 'cutscene'); document.body.classList.toggle('invmode', s === 'pick');
     G.inputOK = s === 'playing';
   }
   function endRun(win) {
@@ -3127,7 +3342,6 @@ window.B = window.B || {};
     G.cam.zoom = 0.42; G.cam.yaw = p.yaw + Math.PI; G.cam.pos.set(S.x - d.x * 12, p.pos.y + 9, S.z - d.z * 12); G.cam.look.copy(p.pos);
     setState('playing'); hud.banner('The Whispering Forest', 'Night has fallen — and the Shades are everywhere', 2.8);
     setTimeout(() => G.state === 'playing' && G.sayB.say('So dark… Hang on, everyone — I’ll find you!', 3.2), 1200);
-    B.tutorial.start();
   }
   $('btnStart').onclick = startIntro;
   $('btnSkip').onclick = () => B.intro.skip();
@@ -3150,7 +3364,7 @@ window.B = window.B || {};
       C.yaw += rdt * 0.05; const S = G.world.spawn, t = V.set(S.x, G.world.heightAt(S.x, S.z) + 1, S.z);
       camera.position.set(t.x + Math.sin(C.yaw) * 26, t.y + 13, t.z + Math.cos(C.yaw) * 26); camera.lookAt(t); C.pos.copy(camera.position); return;
     }
-    if (G.state === 'inventory') { C.zoom = 0; }
+    if (G.state === 'pick') { C.zoom = 0; }
     if (G.inputOK) {
       C.zoom = B.clamp(C.zoom + I.wheel * 0.055, 0, 1);
       if (I.down('KeyQ')) C.yaw += rdt * 2.1; if (I.down('KeyR')) C.yaw -= rdt * 2.1;
@@ -3159,7 +3373,7 @@ window.B = window.B || {};
     }
     if (G.state === 'cutscene' && G.cs) {
       C.pos.lerp(G.cs.cam, 1 - Math.exp(-4 * rdt)); C.look.lerp(G.cs.look, 1 - Math.exp(-6 * rdt));
-      camera.position.copy(C.pos); camera.lookAt(C.look); B.cut.on.value = 1; B.cut.t.value.copy(p.pos).setY(p.pos.y + 1); B.cut.r.value = 2.5; B.cut.k.value = 1.2;
+      camera.position.copy(C.pos); camera.lookAt(C.look); B.cut.on.value = 1; B.cut.all.value = 1; B.cut.t.value.copy(C.look); B.cut.r.value = 3.2; B.cut.k.value = 0.9;
       scene.fog.near = 12; scene.fog.far = 70; return;
     }
     const z = C.zoom, close = B.clamp(1 - z / 0.24, 0, 1), cs = B.smooth(close);
@@ -3173,7 +3387,7 @@ window.B = window.B || {};
     camera.position.copy(C.pos);
     if (B.fx.shakeA > 0) { const a = B.fx.shakeA; camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; camera.position.z += (Math.random() - 0.5) * a; B.fx.shakeA = Math.max(0, a - rdt * 2.2); }
     camera.lookAt(C.look);
-    B.cut.on.value = G.state === 'playing' || G.state === 'paused' || G.state === 'inventory' ? 1 : 0; B.cut.t.value.copy(C.look); B.cut.r.value = B.lerp(2.2, 6.5, z); B.cut.k.value = B.lerp(0.75, 1.9, 1 - cs); document.body.classList.toggle('packmode', cs > 0.5 && (G.state === 'playing' || G.state === 'inventory'));
+    B.cut.all.value = 0; B.cut.on.value = G.state === 'playing' || G.state === 'paused' || G.state === 'pick' ? 1 : 0; B.cut.t.value.copy(C.look); B.cut.r.value = B.lerp(2.2, 6.5, z); B.cut.k.value = B.lerp(0.75, 1.9, 1 - cs); document.body.classList.toggle('packmode', cs > 0.5 && (G.state === 'playing' || G.state === 'pick'));
     scene.fog.near = dist * 0.55 + 6; scene.fog.far = dist + 62; if (Math.abs(camera.far - scene.fog.far - 8) > 2) { camera.far = scene.fog.far + 8; camera.updateProjectionMatrix(); }
     // aim point under cursor
     ndc.set(I.mouse.nx, I.mouse.ny); ray.setFromCamera(ndc, camera); plane.constant = -(p.pos.y + 0.6);
@@ -3186,7 +3400,7 @@ window.B = window.B || {};
     if (p.state === 'dead') return;
     let best = null, bd = 2.6;
     for (const t of G.world.torches) { const d = Math.hypot(t.pos.x - p.pos.x, t.pos.z - p.pos.z); if (d < bd && (!t.lit || t.fuel < 0.65)) { bd = d; best = t; } }
-    let near = null; for (const L of G.world.landmarks) if (L.state === 'cleared' && L.creature && L.creature.base.distanceTo(p.pos) < 3.6) near = L;
+    let near = null; for (const L of G.world.landmarks) if (L.state === 'cleared' && !L.autoWake && L.creature && L.creature.base.distanceTo(p.pos) < 3.6) near = L;
     if (near && !G.defense) {
       G.prompt = `Wake <b>${near.creature.def.name}</b> — begin the defense`;
       if (I.hit('KeyE')) startDefense(near);
@@ -3213,7 +3427,7 @@ window.B = window.B || {};
     if (!G.world) return;
     const I = B.input; I.pollPad();
     if (G.state === 'intro') {
-      if (I.hit('Escape') || I.hit('Enter') || I.hit('Space')) B.intro.skip(); else B.intro.update(rdt);
+      if (I.hit('Escape')) B.intro.skip(); else { if (I.hit('Enter') || I.hit('Space') || I.hit('KeyE')) B.intro.bubble.next(); B.intro.update(rdt); }
       if (G.state === 'intro' && B.intro.scene) { renderer.render(B.intro.scene, B.intro.cam); I.endFrame(); return; }
     }
     if (G.state === 'title' && (I.hit('Enter') || I.padHit(0))) startIntro();
@@ -3228,16 +3442,19 @@ window.B = window.B || {};
     if (G.state === 'playing') {
       if (I.hit('Escape') || I.hit('KeyP')) setState('paused');
       if (I.hit('KeyM')) hud.setBigMap(!hud.big);
-      if (I.hit('Tab')) { G.cam.zoom = 0.02; openInventory(); }
-      else if (G.cam.zoom < 0.06 && !G.defense) openInventory();
-      if (B.tutorial.on && B.tutorial.i >= 0 && I.padHit(4)) B.tutorial.show(B.tutorial.i + 1);
-      else for (let i = 0; i < 6; i++) if (I.hit('Digit' + (i + 1))) castSkill(i);
+      if (I.hit('Tab') || I.padHit(11)) { G.cam.zoom = 0.02; openInventory(); }
+      else if (G.cam.zoom < 0.06) openInventory();
+      if (B.tutorial.on && B.tutorial.i >= 0 && I.hit('KeyN')) B.tutorial.show(B.tutorial.i + 1);
+      if (G.state === 'playing' && (I.hit('KeyF') || I.padHit(4))) castSkill();
+      for (let i = 0; i < 6; i++) if (I.hit('Digit' + (i + 1)) && G.roster[i]) { G.active = i; hud.renderActive(G); }
     } else if (G.state === 'paused' && (I.hit('Escape') || I.hit('KeyP'))) setState('playing');
-    else if (G.state === 'inventory') inventoryInput(I);
+    else if (G.state === 'pick') inventoryInput(I);
 
-    let dt = rdt;
-    if (B.fx.stop > 0) { B.fx.stop -= rdt; dt = rdt * 0.03; }
-    const active = G.state === 'playing' || G.state === 'over' || G.state === 'won';
+    G.ts = B.damp(G.ts, G.state === 'pick' ? 0.04 : 1, G.state === 'pick' ? 14 : 5, rdt); if (G.ts > 0.985) G.ts = 1;
+    let dt = rdt * G.ts;
+    if (B.fx.stop > 0) { B.fx.stop -= rdt; dt = dt * 0.03; }
+    const active = G.state === 'playing' || G.state === 'pick' || G.state === 'over' || G.state === 'won';
+    G.immHintT = Math.max(0, (G.immHintT || 0) - rdt);
     if (G.state === 'paused') dt = 0;
     G.time += dt;
     if (active) {
@@ -3264,20 +3481,21 @@ window.B = window.B || {};
         if (!L.discovered && Math.hypot(L.x - G.player.pos.x, L.z - G.player.pos.z) < L.R + 26) { L.discovered = true; hud.toast('Discovered: ' + L.name); }
       }
       for (let i = G.tweens.length - 1; i >= 0; i--) if (G.tweens[i](dt)) G.tweens.splice(i, 1);
-      G.roamT -= dt; if (G.roamT <= 0) { G.roamT = 18; if (G.shades.filter((s) => s.role === 'roam' && s.alive).length < 6 + G.roster.length) spawnRoamer(false); }
+      { const L0 = G.world.landmarks[0]; if (L0.autoWake && L0.state === 'cleared' && !G.defense && L0.torches.every((t) => t.lit)) { L0.autoWake = false; startDefense(L0); G.sayB.say(L0.creature.def.name + ': That’s all of them! Here they come — protect me!', 3, '', L0.creature.def.name); } }
+      if (!G.metFirst && G.state === 'playing') { const L0 = G.world.landmarks[0]; if (Math.hypot(L0.x - G.player.pos.x, L0.z - G.player.pos.z) < L0.R + 8) startMeetCS(L0); }
+      if (G.roamOn) G.roamT -= dt; if (G.roamT <= 0) { G.roamT = 18; if (G.shades.filter((s) => s.role === 'roam' && s.alive).length < 6 + G.roster.length) spawnRoamer(false); }
       G.world.update(dt, G.time, G.player.pos, G.defense ? G.defense.lm : null);
       B.tutorial.update(rdt); G.sayB.update(rdt, V.copy(G.player.pos).setY(G.player.pos.y + 2.4), camera, G.W, G.H);
-    } else if (G.state === 'inventory') {
-      G.player.animate(rdt, G, false); G.world.update(rdt, G.time += rdt * 0, G.player.pos, null);
     } else if (G.state === 'cutscene') {
-      if (G.cs) updateCS(dt);
+      if (G.sayB.on && (I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.mouse.lp)) { G.sayB.next(); I.mouse.lp = false; I.pressed.clear(); }
+      if (G.cs) ({ meet: updateMeetCS, talk: updateTalkCS, recruit: updateCS })[G.cs.type](dt);
       for (let i = G.tweens.length - 1; i >= 0; i--) if (G.tweens[i](dt)) G.tweens.splice(i, 1);
       G.world.update(dt, G.time, G.player.pos, null);
     } else if (G.state === 'title') { G.time += rdt; G.world.update(rdt, G.time, V.set(G.world.spawn.x, 0, G.world.spawn.z), null); G.world.landmarks.forEach((L) => L.creature.update(rdt, V.set(0, 0, 0))); }
 
     updateCamera(dt, rdt);
     // moon + shadow follow focus
-    const focus = G.state === 'playing' || G.state === 'cutscene' || G.state === 'inventory' || active ? G.player.pos : V.set(G.world.spawn.x, 0, G.world.spawn.z);
+    const focus = G.state === 'playing' || G.state === 'cutscene' || G.state === 'pick' || active ? G.player.pos : V.set(G.world.spawn.x, 0, G.world.spawn.z);
     moon.target.position.copy(focus); moon.position.copy(focus).addScaledVector(moonDir, 70);
     moonSpr.position.copy(focus).add(V2.set(-140, 120, -160)); moonCore.position.copy(moonSpr.position);
     // dynamic light pool: nearest warm sources
@@ -3294,7 +3512,7 @@ window.B = window.B || {};
     try {
       newRun((Math.random() * 99999) | 0);
       setState('title'); $('loading').classList.remove('on'); B.applyGlyphs();
-      B.debug = { G, renderer, scene, startRecruitCS, continueCS, beginForest, startIntro, newRun, setState, startDefense, recruit, castSkill, tick: (sec) => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
+      B.debug = { G, renderer, scene, startMeetCS, startRecruitCS, continueCS, beginForest, startIntro, newRun, setState, startDefense, recruit, castSkill, tick: (sec) => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
     } catch (e) { $('loadTxt').textContent = 'Could not grow the forest: ' + e.message; console.error(e); }
   }, 30);
   requestAnimationFrame(frame);
