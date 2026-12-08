@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bento</title>
-<meta name="claude:search" content="Bento is a playable 3D action-defense browser game in a cel-shaded low-poly style. You play Squish, a chubby cat in a pink kimono who dual-wields chopsticks, explores a procedurally generated night forest of camps, villages, caves and forts, fights smoky Shades, lights torches, and defends cute bento-food creatures through waves to recruit them into her bento box backpack. Think a cozy roguelite tower-defense hack-and-slash.">
+<title>Bento's Box</title>
+<meta name="claude:search" content="Bento's Box is a playable 3D action-defense browser game in a cel-shaded low-poly style. You play Bento, a chubby cat in a pink kimono who dual-wields chopsticks, explores a procedurally generated night forest of camps, villages, caves and forts, fights smoky Shades, lights torches, and defends cute bento buddies through waves to rescue them into her bento box backpack. Think a cozy roguelite tower-defense hack-and-slash.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,7 @@ body.playing .ui{opacity:1}
 <div id="stats" class="ui">
   <canvas id="portrait" width="168" height="168"></canvas>
   <div id="bars" class="panel">
-    <div class="name">Squish</div>
+    <div class="name">Bento</div>
     <div class="bar"><i id="hpFill" style="width:100%"></i><span id="hpTxt">100 / 100</span></div>
     <div class="row"><b>Dash</b><div id="dashPips"></div></div>
     <div class="row"><b>Umami</b><div id="umami"><s><i></i></s><s><i></i></s><s><i></i></s><s><i></i></s><s><i></i></s></div></div>
@@ -227,7 +227,26 @@ body.playing #tips{opacity:0}body.playing #tips.on{opacity:1;transform:translate
 <div id="tips" class="ui panel"><h4></h4><p></p><div class="row2"><div class="dots"></div><span class="nk"></span><button id="tipNext">Next ›</button><button id="tipClose">Close</button></div></div>
 <div id="speed"></div>
 <div id="cine"><div id="cineFlash"></div><div class="bar t"></div><div class="bar b"></div><div id="cineFade"></div><button id="btnSkip">Skip <span data-g="skip"></span></button></div>
-<div id="say" class="bubble"><span class="who">Squish</span><span class="txt"></span></div>
+<div id="say" class="bubble"><span class="who">Bento</span><span class="txt"></span></div>
+
+<style>
+#csBars::before,#csBars::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .4s}
+body.cs #banner,body.cs #toast,body.cs #cue,body.cs #prompt{opacity:0!important}
+#csBars::before{top:0}#csBars::after{bottom:0}
+#csBars.on::before,#csBars.on::after{height:8vh}
+#buddyCard{position:fixed;right:max(4vw,16px);top:50%;transform:translate(30px,-50%) scale(.9);width:min(330px,86vw);padding:16px 18px 14px;z-index:12;opacity:0;pointer-events:none;transition:.35s cubic-bezier(.3,1.5,.5,1);text-align:center}
+#buddyCard.on{opacity:1;transform:translate(0,-50%) scale(1);pointer-events:auto}
+#buddyCard .tag{display:inline-block;font:700 12px Fredoka;letter-spacing:1px;color:#fff;background:var(--pink);border:2.5px solid var(--ink);border-radius:9px;padding:1px 10px;margin-top:-30px;position:relative;top:-6px}
+#buddyCard .ic{display:grid;place-items:center;height:100px}
+#buddyCard h3{margin:2px 0 0;font:400 28px 'Mochiy Pop One',sans-serif}
+#buddyCard .kind{font-size:14px;color:#6a5048;margin-bottom:8px}
+#buddyCard .sk,#buddyCard .pv{text-align:left;font-size:13.5px;font-weight:500;line-height:1.45;background:#fff8ea;border:2px solid var(--ink);border-radius:10px;padding:7px 10px;margin-top:7px}
+#buddyCard .sk b{color:#c0507a}#buddyCard .cost{font-size:11px;font-weight:700;color:#a8701a}
+#buddyCard .cont{margin-top:12px;width:100%}
+.ftxt.squish{color:#ff8ab4;font-size:30px;font-family:'Mochiy Pop One',sans-serif}
+</style>
+<div id="csBars"></div>
+<div id="buddyCard" class="panel"><span class="tag">BENTO BUDDY RESCUED!</span><div class="ic"></div><h3></h3><div class="kind"></div><div class="sk"></div><div class="pv"></div><button class="go cont">Continue</button></div>
 
 <!-- screens -->
 <style>
@@ -235,18 +254,16 @@ body.playing #tips{opacity:0}body.playing #tips.on{opacity:1;transform:translate
 .screen.on{opacity:1;pointer-events:auto}
 .card{padding:26px 30px 24px;text-align:center;max-width:min(560px,92vw)}
 .logo{font:400 clamp(64px,11vw,128px)/.95 'Mochiy Pop One',sans-serif;color:#ffb8cc;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink);letter-spacing:2px}
-.logo small{display:block;font-size:.24em;letter-spacing:3px;color:var(--amber);-webkit-text-stroke:6px var(--ink);margin-top:12px;text-shadow:0 4px 0 var(--ink)}
+.logo{text-align:center}.logo span{display:block;font-size:.62em;color:var(--amber);margin-top:6px}
+#title .btns{margin-top:28px}#title .btns button.go{font-size:24px;padding:12px 46px}
 #title{background:linear-gradient(transparent 40%,rgba(8,12,16,.75))}
 #title .wrap{display:grid;gap:18px;justify-items:center;margin-top:-4vh}
-#title .card{font-size:14px;font-weight:500;line-height:1.5;padding:16px 22px}
-#title .card b{font-weight:700}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 button{font:700 16px Fredoka,sans-serif;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
 button:hover{background:#fff}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 button.go{background:linear-gradient(#ff9ab8,#ff6a9a);color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;font-size:20px;padding:10px 34px}
-#seedTxt{font-size:12px;color:#c8b8a0}
 #pause,#end{background:rgba(8,12,16,.6)}
 #endStats{display:flex;gap:12px;justify-content:center;margin:14px 0 6px}
 #endStats div{border:2.5px solid var(--ink);border-radius:10px;padding:6px 12px;background:#fff8ea}
@@ -260,14 +277,8 @@ button.go{background:linear-gradient(#ff9ab8,#ff6a9a);color:#fff;-webkit-text-st
 </style>
 <div id="title" class="screen">
   <div class="wrap">
-    <div class="logo">Bento<small>SQUISH’S FOREST DEFENSE</small></div>
-    <div class="card panel">
-      The Shades have scattered the bento creatures across a moonlit forest.<br>
-      <b>Explore</b> → <b>clear</b> each landmark → <b>defend</b> its creature through 3 waves → <b>recruit</b> it into Squish’s backpack.<br>
-      <span data-gt="Light torches to burn back the dark. Parry with {parry} just as a Shade lunges. Xbox controllers work too."></span>
-      <div class="btns"><button class="go" id="btnStart">Play <span data-g="confirm"></span></button><button id="btnSkipIntro">Skip intro</button><button id="btnReroll">New forest</button></div>
-      <div id="seedTxt"></div>
-    </div>
+    <div class="logo">Bento’s<span>Box</span></div>
+    <div class="btns"><button class="go" id="btnStart">Play <span data-g="confirm"></span></button></div>
   </div>
 </div>
 <div id="pause" class="screen"><div class="card panel">
@@ -1393,7 +1404,7 @@ window.B = window.B || {};
         P(new T.SphereGeometry(0.05, 6, 4), 0xd04a5a, { y: 0.7, z: 0.2, parent: b, outline: 0 });
         return Object.assign({ body: b }, face(b, 0.42, 0.22));
       },
-      skill: { name: 'Comfort Bite', desc: 'Heal Squish for 40 HP and soothe the creature you are defending.', cd: 12, cost: 2 },
+      skill: { name: 'Comfort Bite', desc: 'Heal Bento for 40 HP and soothe the buddy you are defending.', cd: 12, cost: 2 },
       passive: { name: 'Warm Rice', desc: 'Slowly regenerate health (+1.5 HP/s).', apply: (m) => (m.regen += 1.5) },
     },
     {
@@ -2167,7 +2178,7 @@ window.B = window.B || {};
     }
     renderPack(G) {
       const list = G.roster.map((r) => `<li><canvas data-id="${r.def.id}" width="40" height="40"></canvas><div><b>${r.def.name}</b> <i>the ${r.def.kind}</i><br><span>${r.def.skill.name}</span> — ${r.def.skill.desc}<br><em>Passive · ${r.def.passive.name}: ${r.def.passive.desc}</em></div></li>`).join('');
-      this.el.pack.querySelector('ul').innerHTML = list || '<li class="empty">Your bento box is empty. Clear a landmark and defend its creature to recruit it.</li>';
+      this.el.pack.querySelector('ul').innerHTML = list || '<li class="empty">Your bento box is empty. Clear a landmark and defend its bento buddy to rescue it.</li>';
       this.el.pack.querySelectorAll('canvas').forEach((c) => { const ic = B.bentoIcon(B.bentoById(c.dataset.id), 40); c.getContext('2d').drawImage(ic, 0, 0); });
     }
     banner(title, sub = '', dur = 2.6) { this.el.banner.innerHTML = `<b></b><span></span>`; this.el.banner.querySelector('b').textContent = title; this.el.banner.querySelector('span').textContent = sub; this.el.banner.classList.add('on'); this.bannerT = dur; }
@@ -2230,8 +2241,8 @@ window.B = window.B || {};
         if (L && bd < 16) {
           e.obj.textContent = L.name;
           if (L.state === 'guarded') { const n = L.guards.filter((s) => s.alive).length; e.sub.textContent = `Defeat the Shades guarding it (${n} left)`; }
-          else e.sub.textContent = `${L.creature.def.name} the ${L.creature.def.kind} is awake — press E at the shrine`;
-        } else { e.obj.textContent = 'Explore the forest'; e.sub.textContent = `Find bento creatures at camps, villages, caves & forts  (${got} / 6)`; }
+          else e.sub.innerHTML = `${L.creature.def.name} the ${L.creature.def.kind} is awake — press ${B.g('interact')} at the shrine`;
+        } else { e.obj.textContent = 'Explore the forest'; e.sub.textContent = `Find the bento buddies at camps, villages, caves & forts  (${got} / 6)`; }
       }
       // creature hp bar
       if (D) {
@@ -2392,10 +2403,10 @@ window.B = window.B || {};
     [9.6, 1.3, 'Good morning, everyone~!', ''],
     [11.1, 1.2, '…Huh?', ''],
     [12.45, 1.2, 'EMPTY?!', 'shout'],
-    [13.7, 1.9, 'My bento friends… they’re all GONE!', ''],
+    [13.7, 1.9, 'My bento buddies… they’re all GONE!', ''],
     [16.3, 2.0, 'Shades! They took Maki… Tempura… Onigiri… everyone!', ''],
-    [19.4, 1.7, 'Hang on, friends — I’m coming!', ''],
-    [22.1, 2.4, 'Squish of the Bento Box — chopsticks ready! ✦', 'hero'],
+    [19.4, 1.7, 'Hang on, buddies — I’m coming!', ''],
+    [22.1, 2.4, 'Bento, keeper of the Bento Box — chopsticks ready! ✦', 'hero'],
     [24.8, 1.6, 'Here goes nothing…!', ''],
   ];
   const END = 28.6;
@@ -2525,10 +2536,10 @@ window.B = window.B || {};
 
   // ---------------- first steps in the forest ----------------
   const TIPS = [
-    ['The Shades took your friends', 'Six bento creatures are hidden at camps, villages, caves and forts. The <b>?</b> marks on your map (top right) show where to look.'],
+    ['The Shades took your bento buddies', 'Six bento buddies are hidden at camps, villages, caves and forts. The <b>?</b> marks on your map (top right) show where to look.'],
     ['Clear → Wake → Defend', 'Beat the Shades guarding a landmark, then press {interact} at the shrine and survive <b>3 waves</b>. Hold {interact} at torches — Shades hate the light.'],
     ['Fight like a chopstick master', 'Mash {attack} for a 5-hit combo · {dash} dodge then {attack} dash-strike · {jump} then {attack} air twirl, {attack} again to dive · {parry} just before a Shade hits to parry. Shades take turns — watch for the red ring.'],
-    ['Grow your bento', 'Every friend you save rides in your backpack and gives you a skill ({skills}) — spend Umami from hits and parries to use it. {pack} or {zoom} to peek inside!'],
+    ['Grow your bento', 'Every bento buddy you rescue rides in your backpack and gives you a skill ({skills}) — spend Umami from hits and parries to use it. {pack} or {zoom} to peek inside!'],
   ];
   B.tutorial = {
     i: -1, t: 0, on: false,
@@ -2610,7 +2621,6 @@ window.B = window.B || {};
     });
     for (let k = 0; k < 7; k++) spawnRoamer(true);
     hud.buildSlots(G); hud.buildMap(G.world); hud.renderPack(G);
-    $('seedTxt').textContent = 'Forest #' + seed;
     G.roamT = 15;
   }
   function spawnRoamer(init) {
@@ -2658,7 +2668,7 @@ window.B = window.B || {};
     const L = s.lm;
     if (s.role === 'guard' && L && L.state === 'guarded' && L.guards.every((g) => !g.alive)) {
       L.state = 'cleared'; L.creature.state = 'awake'; B.audio.play('wake'); L.shrineGlow.material.opacity = 0.6;
-      hud.banner(L.name + ' cleared!', `${L.creature.def.name} the ${L.creature.def.kind} woke up — talk to it at the shrine.`);
+      hud.banner(L.name + ' cleared!', `${L.creature.def.name} the ${L.creature.def.kind} woke up — go to the shrine to defend it.`);
     }
   };
   G.onPlayerDeath = () => { B.audio.play('fail'); setTimeout(() => endRun(false), 1600); };
@@ -2685,21 +2695,92 @@ window.B = window.B || {};
       hud.banner(L.creature.def.name + ' was overwhelmed…', 'The Shades retreat. Catch your breath and try again (E at the shrine).'); B.audio.play('fail'); return;
     }
     L.state = 'recruited'; const c = L.creature; c.state = 'happy'; L.shrineGlow.material.opacity = 0;
-    hud.banner('Defense complete!', c.def.name + ' wants to join your bento!');
-    G.player.heal(30); let t = 0; const from = c.g.position.clone();
-    G.tweens.push((dt) => {
-      t += dt; if (t < 1.4) return false;
-      const k = Math.min(1, (t - 1.4) / 0.9), to = G.player.packWorld(V2);
-      c.g.position.lerpVectors(from, to, B.smooth(k)); c.g.position.y += Math.sin(k * Math.PI) * 4; c.g.scale.setScalar(1 - k * 0.62); c.g.rotation.y += dt * 10;
-      if (Math.random() < 0.6) B.fx.mote(c.g.position, 0xfff0a0, 0.3, 0.2, 0.6);
-      if (k >= 1) { c.remove(); recruit(c.def); return true; }
-      return false;
-    });
+    hud.banner('Defense complete!', c.def.name + ' wants to join Bento’s Box!');
+    G.player.heal(30); let t = 0;
+    G.tweens.push((dt) => { t += dt; if (t < 1.4 || G.state !== 'playing' || G.player.state === 'dead') return false; startRecruitCS(c); return true; });
   };
+
+  // ---------- bento buddy rescue cutscene ----------
+  function startRecruitCS(c) {
+    const p = G.player; p.state = 'move'; p.vel.set(0, 0, 0); p.vy = 0; p.pos.y = G.world.heightAt(p.pos.x, p.pos.z); p.onGround = true; p.iframes = 0; p.shield = 0;
+    const f = p.forward(new T.Vector3()), slot = p.slots.find((s) => !s.def);
+    const cam = p.pos.clone().addScaledVector(f, 3.7).add(new T.Vector3(f.z * 0.7, 1.75, -f.x * 0.7));
+    G.cs = { c, t: 0, phase: 'come', from: c.g.position.clone(), yaw0: p.yaw, f, cam, look: p.pos.clone().setY(p.pos.y + 1.05), slot, slotScale: slot ? slot.g.getWorldScale(new T.Vector3()).x : 0.4 };
+    c.cs = true; c.state = 'held'; p.arms.forEach((a) => (a.stick.visible = false));
+    setState('cutscene'); $('csBars').classList.add('on');
+  }
+  function showBuddyCard(def) {
+    const n = G.roster.length + 1, el = $('buddyCard');
+    el.querySelector('.ic').innerHTML = ''; el.querySelector('.ic').appendChild(B.bentoIcon(def, 96));
+    el.querySelector('h3').textContent = def.name; el.querySelector('.kind').textContent = 'the ' + def.kind;
+    el.querySelector('.sk').innerHTML = `<b>${def.skill.name}</b> <span class="cost">${def.skill.cost} Umami</span> ${B.g('skill' + n)}<br>${def.skill.desc}`;
+    el.querySelector('.pv').innerHTML = `<b>Passive · ${def.passive.name}</b><br>${def.passive.desc}`;
+    el.querySelector('.cont').innerHTML = 'Continue ' + B.g('confirm');
+    el.classList.add('on');
+  }
+  function continueCS() {
+    const S = G.cs; if (!S || S.phase !== 'present') return;
+    $('buddyCard').classList.remove('on'); S.phase = 'toss'; S.t = 0; B.audio.play('swishBig'); G.player.sq.v += 8;
+  }
+  $('buddyCard').querySelector('.cont').onclick = continueCS;
+  function endCS() {
+    const p = G.player; G.cs = null; p.arms.forEach((a) => (a.stick.visible = true)); p.yaw = p.yaw % (Math.PI * 2);
+    $('csBars').classList.remove('on'); setState('playing'); G.cam.yaw = p.yaw + Math.PI;
+  }
+  function updateCS(dt) {
+    const S = G.cs, p = G.player, c = S.c, t = (S.t += dt), I = B.input, f = S.f;
+    const hands = p.pos.clone().addScaledVector(f, 0.72); hands.y += 0.62;
+    const up = p.pos.clone().addScaledVector(f, 1.05); up.y += 1.72;
+    let arms = 'hold', eyes = null;
+    if (S.phase === 'come') {
+      const k = B.clamp((t - 0.15) / 0.9, 0, 1), e = B.smooth(k);
+      c.g.position.lerpVectors(S.from, hands, e); c.g.position.y += Math.sin(k * Math.PI) * 3; c.g.scale.setScalar(1 - 0.48 * e); c.g.rotation.y = S.yaw0 + (1 - e) * 8;
+      arms = k > 0.55 ? 'hold' : 'reach'; if (k >= 1) { S.phase = 'squish'; S.t = 0; p.sq.v -= 4; B.audio.play('land'); }
+    } else if (S.phase === 'squish') {
+      c.g.position.copy(hands); c.g.rotation.y = S.yaw0 + Math.sin(t * 3) * 0.15;
+      for (const at of [0.35, 1.0]) if (t >= at && !S['s' + at]) {
+        S['s' + at] = 1; c.m.body.scale.set(1.55, 0.5, 1.55); p.sq.v -= 5; B.audio.play('jump'); B.input.rumble(0.25, 0.4, 90);
+        B.fx.text(hands.clone().add(new T.Vector3(0, 0.7, 0)), 'squish!', 'squish'); B.fx.burst(hands, 0xffb0d0, 10, 2.5, 0.25, 0.5);
+      }
+      arms = (t > 0.3 && t < 0.52) || (t > 0.95 && t < 1.17) ? 'squeeze' : 'hold'; eyes = 0.15;
+      if (t > 1.75) { S.phase = 'present'; S.t = 0; }
+    } else if (S.phase === 'present') {
+      const k = B.smooth(B.clamp(t / 0.5, 0, 1)); c.g.position.lerpVectors(hands, up, k); c.g.rotation.y = S.yaw0 + Math.sin(t * 2) * 0.2; arms = 'up';
+      S.look.lerp(p.pos.clone().addScaledVector(f, 0.5).setY(p.pos.y + 1.45), 0.08); S.cam.lerp(p.pos.clone().addScaledVector(f, 3.1).add(new T.Vector3(f.z * 0.65, 1.35, -f.x * 0.65)), 0.05);
+      if (t > 0.55 && !S.card) { S.card = true; showBuddyCard(c.def); B.audio.play('recruit'); B.fx.burst(up, 0xffe080, 18, 3, 0.3, 0.7); }
+      if (S.card && t > 0.9 && (I.mouse.lp || I.hit('Enter') || I.hit('Space') || I.hit('KeyE') || I.padHit(0) || I.padHit(2))) continueCS();
+    } else if (S.phase === 'toss') {
+      p.yaw = S.yaw0 + Math.PI * B.smooth(B.clamp((t - 0.15) / 0.45, 0, 1));
+      const top = up.clone(); top.y += 3;
+      S.look.lerp(p.pos.clone().setY(p.pos.y + 1.55), 0.08); S.cam.lerp(p.pos.clone().addScaledVector(f, 3.8).add(new T.Vector3(f.z * 0.9, 1.9, -f.x * 0.9)), 0.04);
+      if (t < 0.5) { const k = t / 0.5; c.g.position.lerpVectors(up, top, 1 - (1 - k) * (1 - k)); }
+      else if (!S.landed) {
+        const sp = S.slot ? S.slot.g.getWorldPosition(new T.Vector3()) : p.pos.clone().setY(p.pos.y + 1.4), k = B.clamp((t - 0.5) / 0.55, 0, 1);
+        c.g.position.lerpVectors(top, sp, k * k); c.g.scale.setScalar(B.lerp(0.52, S.slotScale, k));
+        if (k >= 1) { S.landed = 1; c.remove(); recruit(c.def); B.fx.burst(sp, 0xffe080, 22, 4, 0.3, 0.6); p.sq.v -= 6; B.input.rumble(0.4, 0.4, 120); }
+      }
+      if (!S.landed) c.g.rotation.y += dt * 14;
+      arms = t < 0.3 ? 'throw' : 'idle';
+      if (t > 2.3) return endCS();
+    }
+    // springy buddy body
+    const bs = c.m.body.scale; bs.x = B.damp(bs.x, 1, 9, dt); bs.z = bs.x; bs.y = B.damp(bs.y, 1, 9, dt);
+    if (S.phase !== 'toss' || !S.landed) c.m.eyes.forEach((e) => (e.scale.y = S.phase === 'squish' ? 0.2 : 1));
+    // Bento's pose on top of her base animation
+    p.vel.set(0, 0, 0); p.state = 'move'; p.animate(dt, G, false);
+    const arm = (i, x, y, z) => p.arms[i].sh.rotation.set(x, y, z);
+    if (arms === 'hold') { arm(0, -0.95, 0, 0.55); arm(1, -0.95, 0, -0.55); }
+    else if (arms === 'reach') { arm(0, -1.5, 0, 0.15); arm(1, -1.5, 0, -0.15); }
+    else if (arms === 'squeeze') { arm(0, -0.95, 0, 1.0); arm(1, -0.95, 0, -1.0); }
+    else if (arms === 'up') { arm(0, -2.05, 0, 0.35); arm(1, -2.05, 0, -0.35); p.head.rotation.x = -0.15; }
+    else if (arms === 'throw') { arm(0, -3.0, 0, 0.15); arm(1, -3.0, 0, -0.15); }
+    if (eyes !== null) p.eyes.forEach((e) => (e.scale.y = eyes));
+  }
+
   function recruit(def) {
     G.player.addToPack(def); def.passive.apply(G.mods); G.roster.push({ def, cd: 0 });
     hud.fillSlot(G.roster.length - 1, def); hud.renderPack(G);
-    hud.banner(def.name + ' joined your Bento!', `Skill [${G.roster.length}] ${def.skill.name} · Passive: ${def.passive.desc}`, 3.6);
+    hud.banner(def.name + ' joined Bento’s Box!', `Skill [${G.roster.length}] ${def.skill.name} · Passive: ${def.passive.desc}`, 3.6);
     B.audio.play('recruit'); B.fx.burst(V.copy(G.player.pos).setY(G.player.pos.y + 1.5), 0xffe080, 30, 6, 0.35, 0.8); B.fx.ring(G.player.pos, 0xffe080, 5, 0.5);
     addUmami(2); G.player.dashCharges = G.mods.dashCharges;
     if (G.roster.length >= 6) setTimeout(() => endRun(true), 3500);
@@ -2717,15 +2798,15 @@ window.B = window.B || {};
   // ---------- screens ----------
   function show(id, on) { $(id).classList.toggle('on', on); }
   function setState(s) {
-    G.state = s; if (s !== 'playing') { B.tutorial.close(); G.sayB.hide(); } show('title', s === 'title'); show('pause', s === 'paused'); show('end', s === 'over' || s === 'won'); document.body.classList.toggle('playing', s === 'playing');
+    G.state = s; if (s !== 'playing') { B.tutorial.close(); G.sayB.hide(); } show('title', s === 'title'); show('pause', s === 'paused'); show('end', s === 'over' || s === 'won'); document.body.classList.toggle('playing', s === 'playing'); document.body.classList.toggle('cs', s === 'cutscene');
     G.inputOK = s === 'playing';
   }
   function endRun(win) {
     if (G.state !== 'playing') return;
     const t = Math.floor(G.runTime), mm = Math.floor(t / 60) + 'm ' + String(t % 60).padStart(2, '0') + 's';
-    $('endTitle').textContent = win ? 'A full bento!' : 'Squish fainted…';
-    $('endSub').textContent = win ? 'Every bento creature is safe in Squish’s backpack. The forest glows warm again.' : 'The Shades crowded in. Squish will wake up in a new forest.';
-    $('endStats').innerHTML = `<div><b>${G.roster.length}/6</b><span>creatures</span></div><div><b>${G.kills}</b><span>Shades dispelled</span></div><div><b>${mm}</b><span>time</span></div>`;
+    $('endTitle').textContent = win ? 'A full bento!' : 'Bento fainted…';
+    $('endSub').textContent = win ? 'Every bento buddy is safe in Bento’s backpack. The forest glows warm again.' : 'The Shades crowded in. Bento will wake up in a new forest.';
+    $('endStats').innerHTML = `<div><b>${G.roster.length}/6</b><span>bento buddies</span></div><div><b>${G.kills}</b><span>Shades dispelled</span></div><div><b>${mm}</b><span>time</span></div>`;
     $('endIcons').innerHTML = ''; G.roster.forEach((r) => $('endIcons').appendChild(B.bentoIcon(r.def, 52)));
     setState(win ? 'won' : 'over');
   }
@@ -2738,15 +2819,13 @@ window.B = window.B || {};
     B.tutorial.start();
   }
   $('btnStart').onclick = startIntro;
-  $('btnSkipIntro').onclick = () => { B.audio.unlock(); B.audio.play('click'); beginForest(); };
   $('btnSkip').onclick = () => B.intro.skip();
   $('tipNext').onclick = () => B.tutorial.show(B.tutorial.i + 1);
   $('tipClose').onclick = () => B.tutorial.close();
-  $('btnReroll').onclick = () => { B.audio.unlock(); B.audio.play('click'); loading(() => newRun((Math.random() * 99999) | 0)); };
   $('btnResume').onclick = () => setState('playing');
-  $('btnRestart').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); setState('playing'); });
-  $('btnAgain').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); setState('playing'); });
-  $('btnSame').onclick = () => loading(() => { newRun(G.seed); setState('playing'); });
+  $('btnRestart').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); startIntro(); });
+  $('btnAgain').onclick = () => loading(() => { newRun((Math.random() * 99999) | 0); startIntro(); });
+  $('btnSame').onclick = () => loading(() => { newRun(G.seed); beginForest(); });
   $('btnMute').onclick = () => { B.audio.setMuted(!B.audio.muted); $('btnMute').textContent = B.audio.muted ? 'Sound: off' : 'Sound: on'; };
   $('btnQuality').onclick = () => { G.quality = G.quality === 'high' ? 'low' : 'high'; applyQuality(); $('btnQuality').textContent = 'Quality: ' + G.quality; };
   function applyQuality() { const hi = G.quality === 'high'; renderer.setPixelRatio(hi ? Math.min(devicePixelRatio, 1.75) : 1); renderer.shadowMap.enabled = true; moon.shadow.mapSize.set(hi ? 2048 : 1024, hi ? 2048 : 1024); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } resize(); }
@@ -2765,6 +2844,11 @@ window.B = window.B || {};
       if (I.down('KeyQ')) C.yaw += rdt * 2.1; if (I.down('KeyR')) C.yaw -= rdt * 2.1;
       C.yaw -= I.mouse.dx * 0.006;
       C.yaw -= I.pad.rx * rdt * 2.6; C.zoom = B.clamp(C.zoom + I.pad.ry * rdt * 0.9, 0, 1);
+    }
+    if (G.state === 'cutscene' && G.cs) {
+      C.pos.lerp(G.cs.cam, 1 - Math.exp(-4 * rdt)); C.look.lerp(G.cs.look, 1 - Math.exp(-6 * rdt));
+      camera.position.copy(C.pos); camera.lookAt(C.look); B.cut.on.value = 1; B.cut.t.value.copy(p.pos).setY(p.pos.y + 1); B.cut.r.value = 2.5; B.cut.k.value = 1.2;
+      scene.fog.near = 12; scene.fog.far = 70; return;
     }
     const z = C.zoom, close = B.clamp(1 - z / 0.24, 0, 1), cs = B.smooth(close);
     const dist = B.lerp(3.2, 32, Math.pow(z, 1.25)), pitch = B.lerp(0.42, 1.02, Math.min(1, z * 1.15)) - cs * 0.05;
@@ -2860,18 +2944,22 @@ window.B = window.B || {};
       for (let i = G.shades.length - 1; i >= 0; i--) { const s = G.shades[i]; if (s.update(dt, G)) { s.remove(); G.shades.splice(i, 1); } }
       if (G.defense) G.defense.update(dt);
       for (const L of G.world.landmarks) {
-        if (L.creature && L.state !== 'recruited') L.creature.update(dt, G.player.pos); else if (L.creature && L.state === 'recruited' && L.creature.g.parent) L.creature.update(dt, G.player.pos);
+        if (L.creature && L.state !== 'recruited') L.creature.update(dt, G.player.pos); else if (L.creature && L.state === 'recruited' && L.creature.g.parent && !L.creature.cs) L.creature.update(dt, G.player.pos);
         if (!L.discovered && Math.hypot(L.x - G.player.pos.x, L.z - G.player.pos.z) < L.R + 26) { L.discovered = true; hud.toast('Discovered: ' + L.name); }
       }
       for (let i = G.tweens.length - 1; i >= 0; i--) if (G.tweens[i](dt)) G.tweens.splice(i, 1);
       G.roamT -= dt; if (G.roamT <= 0) { G.roamT = 18; if (G.shades.filter((s) => s.role === 'roam' && s.alive).length < 6 + G.roster.length) spawnRoamer(false); }
       G.world.update(dt, G.time, G.player.pos, G.defense ? G.defense.lm : null);
       B.tutorial.update(rdt); G.sayB.update(rdt, V.copy(G.player.pos).setY(G.player.pos.y + 2.4), camera, G.W, G.H);
+    } else if (G.state === 'cutscene') {
+      if (G.cs) updateCS(dt);
+      for (let i = G.tweens.length - 1; i >= 0; i--) if (G.tweens[i](dt)) G.tweens.splice(i, 1);
+      G.world.update(dt, G.time, G.player.pos, null);
     } else if (G.state === 'title') { G.time += rdt; G.world.update(rdt, G.time, V.set(0, 0, 0), null); G.world.landmarks.forEach((L) => L.creature.update(rdt, V.set(0, 0, 0))); }
 
     updateCamera(dt, rdt);
     // moon + shadow follow focus
-    const focus = G.state === 'playing' || active ? G.player.pos : V.set(0, 0, 0);
+    const focus = G.state === 'playing' || G.state === 'cutscene' || active ? G.player.pos : V.set(0, 0, 0);
     moon.target.position.copy(focus); moon.position.copy(focus).addScaledVector(moonDir, 70);
     moonSpr.position.copy(focus).add(V2.set(-140, 120, -160)); moonCore.position.copy(moonSpr.position);
     // dynamic light pool: nearest warm sources
@@ -2888,7 +2976,7 @@ window.B = window.B || {};
     try {
       newRun((Math.random() * 99999) | 0);
       setState('title'); $('loading').classList.remove('on'); B.applyGlyphs();
-      B.debug = { G, renderer, scene, beginForest, startIntro, newRun, setState, startDefense, recruit, castSkill, tick: (sec) => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
+      B.debug = { G, renderer, scene, startRecruitCS, continueCS, beginForest, startIntro, newRun, setState, startDefense, recruit, castSkill, tick: (sec) => { for (let i = 0; i < sec * 30; i++) step(1 / 30); } };
     } catch (e) { $('loadTxt').textContent = 'Could not grow the forest: ' + e.message; console.error(e); }
   }, 30);
   requestAnimationFrame(frame);
